@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTN Bridge · Ponte Universal para Firefox</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #13161d;
+    --card: #1b1f29;
+    --elevado: #232836;
+    --linha: #2c3242;
+    --texto: #eaedf5;
+    --suave: #98a1b6;
+    --fraco: #6c7488;
+    --acento: #ff7b39;
+    --acento-2: #8fa0ff;
+    --ok: #57d49b;
+    --alerta: #f0b45a;
+    --erro: #ff7a7a;
+    --fonte: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --fundo: #f5f7fb; --card: #ffffff; --elevado: #eef1f7; --linha: #dce1ec;
+      --texto: #171b24; --suave: #566074; --fraco: #858fa3; --acento: #e05a17; --acento-2: #4f5fd9;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14.5px/1.55 var(--fonte); background: var(--fundo); color: var(--texto); }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 26px 20px 60px; display: grid; gap: 18px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #ff7b39, #ffb347 55%, #8fa0ff); color: #12151c; font-weight: 800; font-size: 18px; }
+  header h1 { margin: 0; font-size: 21px; line-height: 1.2; }
+  header small { display: block; color: var(--suave); font-size: 13px; }
+  .acoesTopo { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grade { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--linha); border-radius: 14px; padding: 18px; }
+  .card h2 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card p.sub { margin: 0 0 14px; color: var(--suave); font-size: 13px; }
+  .codigoBox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; background: var(--elevado); border: 1px solid var(--linha); margin-bottom: 12px; }
+  .codigo { font: 700 28px/1 var(--mono); letter-spacing: 3px; color: var(--acento); user-select: all; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; border: 1px solid var(--linha); background: var(--elevado); color: var(--texto); font: inherit; font-size: 13px; cursor: pointer; }
+  .btn:hover { border-color: var(--acento-2); }
+  .btn.primario { background: var(--acento); border-color: var(--acento); color: #12151c; font-weight: 600; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #0f1614; font-weight: 600; }
+  .btn.perigo { border-color: color-mix(in srgb, var(--erro) 45%, transparent); color: var(--erro); }
+  .btn.pequeno { padding: 4px 10px; font-size: 12.5px; }
+  .selo { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--elevado); border: 1px solid var(--linha); color: var(--suave); }
+  .selo.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .selo.alerta { color: var(--alerta); border-color: color-mix(in srgb, var(--alerta) 40%, transparent); }
+  .selo.erro { color: var(--erro); border-color: color-mix(in srgb, var(--erro) 40%, transparent); }
+  .linhaForm { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type="text"] { flex: 1; min-width: 0; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); font: inherit; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--elevado); border: 1px solid var(--linha); font-size: 13px; }
+  .chip button { border: 0; background: none; color: var(--fraco); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; }
+  .chip button:hover { color: var(--erro); }
+  .pendenteCard { border: 1px solid color-mix(in srgb, var(--alerta) 60%, transparent); background: color-mix(in srgb, var(--alerta) 10%, var(--card)); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pendenteCard .info { flex: 1; min-width: 200px; }
+  .pendenteCard b { display: block; }
+  .pendenteCard small { color: var(--suave); }
+  .gradeConexao { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .urls { font: 12.5px/1.6 var(--mono); background: var(--fundo); border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; color: var(--suave); overflow-x: auto; }
+  .logLista { max-height: 280px; overflow-y: auto; display: grid; gap: 6px; }
+  .logItem { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; background: var(--fundo); font-size: 12.5px; }
+  .logItem .hora { color: var(--fraco); font-family: var(--mono); font-size: 11.5px; }
+  .logItem .txt { flex: 1; min-width: 0; word-break: break-word; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
+  #aviso { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--elevado); border: 1px solid var(--linha); padding: 10px 16px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 13px; z-index: 20; }
+  #aviso[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🦊</div>
+    <div>
+      <h1>KTN Bridge</h1>
+      <small>Ponte local aberta (WebSocket + MCP + REST) para o seu Firefox e Chromium · 127.0.0.1</small>
+    </div>
+    <div class="acoesTopo">
+      <span id="seloStatus" class="selo alerta">Aguardando Firefox…</span>
+      <button id="btnPausa" class="btn primario" type="button">Pausar controle</button>
+    </div>
+  </header>
+
+  <div id="pendentes"></div>
+
+  <div class="grade">
+    <section class="card">
+      <h2>1. Parear extensão do Firefox</h2>
+      <p class="sub">Abra o popup da extensão <b>KTN Bridge</b> no Firefox e digite o código abaixo. Isso impede que outro programa do PC se conecte no lugar.</p>
+      <div class="codigoBox">
+        <span class="codigo" id="codigo">---</span>
+        <button class="btn pequeno" id="btnNovoCodigo" type="button">Gerar novo</button>
+        <button class="btn pequeno perigo" id="btnRevogar" type="button" style="margin-left:auto">Desconectar todos</button>
+      </div>
+      <div id="listaNavs" class="chips"></div>
+      <div style="margin-top:12px">
+        <label class="switch"><input type="checkbox" id="chkConfirmar" checked> Pedir confirmação antes de clicar, digitar, enviar formulário ou rodar JS</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Domínios liberados</h2>
+      <p class="sub">Nada pode ser lido ou controlado até você liberar o domínio aqui ou pelo popup no Firefox. <span id="qtdProtegidos"></span> bancos, governo e cofres de senha ficam bloqueados por padrão.</p>
+      <form class="linhaForm" id="formDominio">
+        <input type="text" id="inputDominio" placeholder="ex.: github.com, wikipedia.org, localhost">
+        <button class="btn primario" type="submit">Liberar</button>
+      </form>
+      <div id="listaDominios" class="chips"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>3. Conectar suas IAs e o KTN Office</h2>
+    <p class="sub">Com MCP, a IA descobre todas as ferramentas e o guia de uso automaticamente. Scripts e APIs podem usar REST + OpenAPI + <code>/llms.txt</code>.</p>
+    <div class="gradeConexao">
+      <button class="btn primario" data-conectar="ktn-office" type="button">Conectar ao KTN Office</button>
+      <button class="btn" data-conectar="claude-code" type="button">Claude Code</button>
+      <button class="btn" data-conectar="antigravity" type="button">Antigravity</button>
+      <button class="btn" data-conectar="gemini-cli" type="button">Gemini CLI</button>
+      <button class="btn" data-conectar="codex" type="button">Codex</button>
+      <button class="btn" data-conectar="claude-desktop" type="button">Claude Desktop</button>
+    </div>
+    <div class="urls" id="boxUrls"></div>
+  </section>
+
+  <section class="card">
+    <h2>Log de atividade no navegador</h2>
+    <p class="sub">Tudo que as IAs consultaram, clicaram ou tentaram fazer aparece aqui em tempo real.</p>
+    <div class="logLista" id="logs"></div>
+  </section>
+</div>
+<div id="aviso" hidden role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let estado = null;
+
+async function api(rota, corpo) {
+  const r = await fetch("/painel/" + rota, corpo === undefined ? {} : {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-KTN-Bridge": "1" },
+    body: JSON.stringify(corpo),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.erro || "Erro");
+  return j;
+}
+function avisar(msg) {
+  const el = $("#aviso");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => (el.hidden = true), 4500);
+}
+
+function render() {
+  if (!estado) return;
+  $("#codigo").textContent = estado.codigoPareamento;
+  $("#chkConfirmar").checked = !!estado.confirmarEscrita;
+  $("#qtdProtegidos").textContent = String(estado.dominiosProtegidosQtd || 0);
+
+  const navs = estado.navegadores || [];
+  if (estado.pausado) {
+    $("#seloStatus").className = "selo erro";
+    $("#seloStatus").textContent = "PAUSADO";
+    $("#btnPausa").textContent = "Retomar controle";
+    $("#btnPausa").className = "btn ok";
+  } else if (navs.length) {
+    $("#seloStatus").className = "selo ok";
+    $("#seloStatus").textContent = `Conectado (${navs.map((n) => n.navegador).join(", ")})`;
+    $("#btnPausa").textContent = "Pausar controle";
+    $("#btnPausa").className = "btn perigo";
+  } else {
+    $("#seloStatus").className = "selo alerta";
+    $("#seloStatus").textContent = "Aguardando Firefox…";
+    $("#btnPausa").textContent = "Pausar controle";
+    $("#btnPausa").className = "btn";
+  }
+
+  $("#listaNavs").innerHTML = navs.length
+    ? navs.map((n) => `<span class="selo ok">🦊 ${esc(n.navegador)} ${esc(n.versao || "")}</span>`).join("")
+    : `<span class="selo">Nenhum navegador conectado agora (${estado.pareadosQtd || 0} pareado(s) salvos)</span>`;
+
+  const doms = estado.dominiosLiberados || [];
+  $("#listaDominios").innerHTML = doms.length
+    ? doms.map((d) => `<span class="chip">${esc(d)} <button type="button" data-remover-dom="${esc(d)}" aria-label="Remover ${esc(d)}">×</button></span>`).join("")
+    : `<span style="color:var(--fraco);font-size:13px">Nenhum domínio liberado ainda. Adicione acima ou clique no ícone do KTN Bridge no Firefox.</span>`;
+
+  const pend = estado.pendentes || [];
+  $("#pendentes").innerHTML = pend.map((p) => `<div class="pendenteCard">
+    <div class="info">
+      <b>⚠️ ${esc(p.agente)} quer agir em ${esc(p.dominio)}</b>
+      <small>${esc(p.detalhe)}</small>
+    </div>
+    <button class="btn perigo" type="button" data-resp-id="${esc(p.id)}" data-resp-ok="0">Negar</button>
+    <button class="btn ok" type="button" data-resp-id="${esc(p.id)}" data-resp-ok="1">Permitir</button>
+  </div>`).join("");
+
+  const c = estado.conexao || {};
+  $("#boxUrls").innerHTML = `MCP: ${esc(c.mcpUrl)}<br>REST: ${esc(c.restUrl)}<br>OpenAPI: <a href="/openapi.json" target="_blank">${esc(c.openapiUrl)}</a> · Guia IA: <a href="/llms.txt" target="_blank">${esc(c.llmsTxtUrl)}</a>`;
+
+  const logs = estado.logs || [];
+  $("#logs").innerHTML = logs.length
+    ? logs.map((l) => {
+        const cls = l.status === "ok" ? "ok" : l.status === "bloqueado" ? "alerta" : "erro";
+        const h = new Date(l.quando).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        return `<div class="logItem"><span class="hora">${h}</span><span class="selo ${cls}">${esc(l.status)}</span><b>${esc(l.agente)}</b><span>${esc(l.acao)}</span><span style="color:var(--fraco)">${esc(l.dominio)}</span><span class="txt">${esc(l.resumo)}</span></div>`;
+      }).join("")
+    : `<div style="color:var(--fraco);font-size:13px">Nenhuma ação registrada ainda.</div>`;
+}
+
+async function atualizar() {
+  try { estado = await api("estado"); render(); } catch { /* servidor pode estar reiniciando */ }
+}
+
+$("#btnPausa").addEventListener("click", async () => {
+  try { await api("pausa", { pausado: !estado?.pausado }); atualizar(); } catch (e) { avisar(e.message); }
+});
+$("#chkConfirmar").addEventListener("change", async (ev) => {
+  try { await api("confirmar-escrita", { confirmar: ev.target.checked }); atualizar(); } catch (e) { avisar(e.message); }
+});
+$("#btnNovoCodigo").addEventListener("click", async () => {
+  try { await api("codigo-novo", {}); avisar("Novo código gerado."); atualizar(); } catch (e) { avisar(e.message); }
+});
+$("#btnRevogar").addEventListener("click", async () => {
+  if (!confirm("Desconectar todos os navegadores pareados? Você precisará parear novamente com o código.")) return;
+  try { await api("revogar", {}); avisar("Navegadores desconectados."); atualizar(); } catch (e) { avisar(e.message); }
+});
+$("#formDominio").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const v = $("#inputDominio").value.trim();
+  if (!v) return;
+  try { await api("dominio/liberar", { dominio: v }); $("#inputDominio").value = ""; avisar(`Domínio ${v} liberado.`); atualizar(); }
+  catch (e) { avisar(e.message); }
+});
+$("#listaDominios").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-remover-dom]");
+  if (!b) return;
+  try { await api("dominio/remover", { dominio: b.dataset.removerDom }); atualizar(); } catch (e) { avisar(e.message); }
+});
+$("#pendentes").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-resp-id]");
+  if (!b) return;
+  try { await api("confirmacao/responder", { id: b.dataset.respId, permitir: b.dataset.respOk === "1" }); atualizar(); }
+  catch (e) { avisar(e.message); }
+});
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-conectar]");
+  if (!b) return;
+  b.disabled = true;
+  try { const r = await api("conectar", { alvo: b.dataset.conectar }); avisar(r.mensagem); }
+  catch (e) { avisar(e.message); }
+  b.disabled = false;
+});
+
+atualizar();
+setInterval(atualizar, 1200);
+</script>
+</body>
+</html>

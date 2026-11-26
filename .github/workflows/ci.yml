@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testar-e-empacotar:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar e testar hub
+        working-directory: hub
+        run: |
+          npm install
+          npm run typecheck
+          npm run build
+          npm test
+      - name: Empacotar extensão (Firefox .xpi e Chromium .zip)
+        run: node extensao/scripts/build.mjs
+      - name: Anexar pacotes da extensão
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ktn-bridge-extensao
+          path: |
+            extensao/dist/ktn-bridge-firefox.xpi
+            extensao/dist/ktn-bridge-chromium.zip

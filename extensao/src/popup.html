@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KTN Bridge</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #141720; --card: #1d212d; --linha: #2e3446; --texto: #eaedf5; --suave: #96a0b5;
+    --acento: #ff7b39; --ok: #57d49b; --alerta: #f0b45a; --erro: #ff7a7a;
+    --fonte: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; --fundo: #f6f7fb; --card: #ffffff; --linha: #dce1ec; --texto: #171b24; --suave: #566074; --acento: #e05a17; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 320px; padding: 14px; font: 13.5px/1.45 var(--fonte); background: var(--fundo); color: var(--texto); display: grid; gap: 11px; }
+  .topo { display: flex; align-items: center; gap: 8px; }
+  .topo b { font-size: 15px; }
+  .selo { margin-left: auto; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--linha); background: var(--card); color: var(--suave); }
+  .selo.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+  .selo.alerta { color: var(--alerta); border-color: color-mix(in srgb, var(--alerta) 45%, transparent); }
+  .selo.erro { color: var(--erro); border-color: color-mix(in srgb, var(--erro) 45%, transparent); }
+  .card { background: var(--card); border: 1px solid var(--linha); border-radius: 11px; padding: 11px; display: grid; gap: 8px; }
+  .card small { color: var(--suave); font-size: 12px; }
+  .linha { display: flex; gap: 6px; align-items: center; }
+  input { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); font: 600 15px var(--mono); letter-spacing: 2px; text-align: center; }
+  .btn { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); font: inherit; font-size: 12.5px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn.primario { background: var(--acento); border-color: var(--acento); color: #12151c; font-weight: 600; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #0f1614; font-weight: 600; }
+  .btn.perigo { color: var(--erro); border-color: color-mix(in srgb, var(--erro) 45%, transparent); }
+  .dom { font: 600 13px var(--mono); word-break: break-all; }
+  .erroTxt { color: var(--erro); font-size: 12px; }
+  .rodape { display: flex; gap: 6px; }
+  .rodape .btn { flex: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="topo">
+    <span>🦊</span>
+    <b>KTN Bridge</b>
+    <span id="status" class="selo alerta">Conectando…</span>
+  </div>
+
+  <div id="boxParear" class="card" hidden>
+    <b>Parear com o hub local</b>
+    <small>Abra o painel do KTN Bridge e digite o código de 6 dígitos:</small>
+    <div class="linha">
+      <input id="inpCodigo" type="text" placeholder="000-000" maxlength="7" autocomplete="off">
+      <button id="btnParear" class="btn primario" type="button">Parear</button>
+    </div>
+    <div id="msgErro" class="erroTxt" hidden></div>
+  </div>
+
+  <div id="boxSite" class="card" hidden>
+    <small>Aba atual</small>
+    <div id="domAtual" class="dom">-</div>
+    <button id="btnDominio" class="btn primario" type="button">Liberar este domínio</button>
+  </div>
+
+  <button id="btnPausa" class="btn perigo" type="button" hidden>Pausar controle por IA</button>
+
+  <div class="rodape">
+    <a id="linkPainel" class="btn" href="http://127.0.0.1:7788" target="_blank">Abrir painel</a>
+    <button id="btnOpcoes" class="btn" type="button">Opções</button>
+  </div>
+
+  <script src="compat.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

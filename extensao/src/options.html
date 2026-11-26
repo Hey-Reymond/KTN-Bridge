@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opções · KTN Bridge</title>
+<style>
+  :root { color-scheme: dark; --fundo: #141720; --card: #1d212d; --linha: #2e3446; --texto: #eaedf5; --suave: #96a0b5; --acento: #ff7b39; --erro: #ff7a7a; --fonte: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: light) { :root { color-scheme: light; --fundo: #f6f7fb; --card: #ffffff; --linha: #dce1ec; --texto: #171b24; --suave: #566074; --acento: #e05a17; } }
+  body { margin: 0; font: 14px/1.5 var(--fonte); background: var(--fundo); color: var(--texto); }
+  .wrap { max-width: 600px; margin: 32px auto; padding: 0 18px; display: grid; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--linha); border-radius: 14px; padding: 18px; display: grid; gap: 10px; }
+  h1 { margin: 0; font-size: 20px; }
+  h2 { margin: 0; font-size: 15px; }
+  small { color: var(--suave); }
+  input { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); font: inherit; width: 140px; }
+  .btn { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); font: inherit; cursor: pointer; }
+  .btn.primario { background: var(--acento); border-color: var(--acento); color: #12151c; font-weight: 600; }
+  .btn.perigo { color: var(--erro); border-color: color-mix(in srgb, var(--erro) 45%, transparent); }
+  .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🦊 KTN Bridge · Opções da Extensão</h1>
+  <div class="card">
+    <h2>Servidor local (127.0.0.1)</h2>
+    <small>A extensão aceita conexão apenas com <code>127.0.0.1</code> no seu próprio computador. Padrão do KTN Bridge: porta <code>7788</code>.</small>
+    <div class="linha">
+      <label for="porta">Porta local:</label>
+      <input id="porta" type="number" min="1024" max="65535" value="7788">
+      <button id="btnSalvar" class="btn primario" type="button">Salvar</button>
+    </div>
+    <small id="msg"></small>
+  </div>
+  <div class="card">
+    <h2>Pareamento</h2>
+    <small>Para desconectar esta extensão e parear novamente com um novo código:</small>
+    <div class="linha">
+      <button id="btnDesparear" class="btn perigo" type="button">Esquecer pareamento</button>
+    </div>
+  </div>
+</div>
+<script src="compat.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

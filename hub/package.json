@@ -1,0 +1,29 @@
+{
+  "name": "ktn-bridge-hub",
+  "version": "0.1.0",
+  "description": "Hub local do KTN Bridge: ponte aberta (WebSocket + MCP + REST) entre Firefox/Chromium e qualquer IA",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx test/bridge.ts",
+    "conectar": "tsx src/conectar-cli.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "express": "^5.1.0",
+    "ws": "^8.18.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

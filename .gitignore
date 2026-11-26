@@ -1,0 +1,9 @@
+node_modules/
+dist/
+hub/dist/
+extensao/dist/
+*.xpi
+*.zip
+*.log
+.DS_Store
+Thumbs.db
