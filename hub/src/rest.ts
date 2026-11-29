@@ -84,7 +84,7 @@ export function montarRestEPainel(app: Express, ponte: PonteNavegador, porta: nu
     res.json({
       ok: true,
       nome: "KTN Bridge",
-      versao: "0.1.0",
+      versao: "0.2.0",
       pausado: cfg.pausado,
       confirmarEscrita: cfg.confirmarEscrita,
       dominiosLiberados: cfg.dominiosLiberados,
@@ -125,6 +125,7 @@ export function montarRestEPainel(app: Express, ponte: PonteNavegador, porta: nu
         codigoPareamento: ponte.seguranca.codigoPareamento(),
         pausado: cfg.pausado,
         confirmarEscrita: cfg.confirmarEscrita,
+        pareamentoAutomatico: cfg.pareamentoAutomatico,
         dominiosLiberados: cfg.dominiosLiberados,
         dominiosBloqueados: cfg.dominiosBloqueados,
         dominiosProtegidosQtd: DOMINIOS_BLOQUEADOS_PADRAO.length,
@@ -146,6 +147,7 @@ export function montarRestEPainel(app: Express, ponte: PonteNavegador, porta: nu
       ponte.difundirEstado();
     }),
   );
+  painel.post("/pareamento-automatico", protegido, tentar((req) => ponte.seguranca.definirPareamentoAutomatico(!!req.body?.ligado)));
   painel.post(
     "/confirmar-escrita",
     protegido,

@@ -16,6 +16,8 @@ export interface ConfigBridge {
   confirmarEscrita: boolean;
   /** Endereço local do KTN Office para integração direta. */
   ktnOfficeUrl: string;
+  /** Quando true (padrão), a extensão instalada no navegador conecta sozinha, sem digitar código (o "sim" é dado nela, num clique). */
+  pareamentoAutomatico: boolean;
 }
 
 const PADRAO: ConfigBridge = {
@@ -25,6 +27,7 @@ const PADRAO: ConfigBridge = {
   pausado: false,
   confirmarEscrita: true,
   ktnOfficeUrl: "http://127.0.0.1:7777",
+  pareamentoAutomatico: true,
 };
 
 export function caminhoConfig(): string {
@@ -43,6 +46,7 @@ export function carregarConfig(arquivo = caminhoConfig()): ConfigBridge {
       pausado: !!bruto.pausado,
       confirmarEscrita: bruto.confirmarEscrita !== false,
       ktnOfficeUrl: typeof bruto.ktnOfficeUrl === "string" && bruto.ktnOfficeUrl ? bruto.ktnOfficeUrl : PADRAO.ktnOfficeUrl,
+      pareamentoAutomatico: bruto.pareamentoAutomatico !== false,
     };
   } catch {
     return structuredClone(PADRAO);

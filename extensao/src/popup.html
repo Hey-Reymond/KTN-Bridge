@@ -35,6 +35,7 @@
   .rodape { display: flex; gap: 6px; }
   .rodape .btn { flex: 1; }
   [hidden] { display: none !important; }
+  details summary { cursor: pointer; color: var(--suave); }
 </style>
 </head>
 <body>
@@ -45,12 +46,17 @@
   </div>
 
   <div id="boxParear" class="card" hidden>
-    <b>Parear com o hub local</b>
-    <small>Abra o painel do KTN Bridge e digite o código de 6 dígitos:</small>
-    <div class="linha">
-      <input id="inpCodigo" type="text" placeholder="000-000" maxlength="7" autocomplete="off">
-      <button id="btnParear" class="btn primario" type="button">Parear</button>
-    </div>
+    <b>Conectar ao KTN Bridge</b>
+    <small id="txtHub">Procurando o KTN Bridge neste PC…</small>
+    <button id="btnConectar" class="btn primario" type="button">Conectar</button>
+    <small>Só conecta com o hub deste computador (127.0.0.1). Depois disso, reconecta sozinho.</small>
+    <details>
+      <summary><small>Usar código de pareamento</small></summary>
+      <div class="linha" style="margin-top:6px">
+        <input id="inpCodigo" type="text" placeholder="000-000" maxlength="7" autocomplete="off">
+        <button id="btnParear" class="btn" type="button">Parear</button>
+      </div>
+    </details>
     <div id="msgErro" class="erroTxt" hidden></div>
   </div>
 

@@ -23,9 +23,9 @@ async function reqJson(rota: string, corpo?: unknown, headers: Record<string, st
   return { status: r.status, body: await r.json() };
 }
 
-function conectarExtensaoSimulada(ola: Record<string, unknown>) {
+function conectarExtensaoSimulada(ola: Record<string, unknown>, origin?: string) {
   return new Promise<{ ws: WebSocket; primeira: any; codigoFechamento?: number }>((resolve) => {
-    const ws = new WebSocket(WS_URL);
+    const ws = new WebSocket(WS_URL, origin ? { origin } : undefined);
     let resolvido = false;
     ws.on("open", () => ws.send(JSON.stringify({ tipo: "ola", navegador: "firefox", versao: "133.0", ...ola })));
     ws.on("message", (d) => {
@@ -88,6 +88,26 @@ try {
   assert.equal(pareado.primeira?.tipo, "pareado");
   assert.ok(typeof pareado.primeira.token === "string" && pareado.primeira.token.length >= 32);
   wsFirefox = pareado.ws;
+
+  // 2b. Conexão automática (sem código): só para extensão de navegador, e só se estiver ligada no painel
+  const semOrigem = await conectarExtensaoSimulada({ automatico: true });
+  assert.equal(semOrigem.primeira?.tipo, "erro", "script local sem origem de extensão precisa de código");
+  semOrigem.ws.close();
+  const auto = await conectarExtensaoSimulada({ automatico: true }, "moz-extension://4b1c2d3e-aaaa-bbbb-cccc-1234567890ab");
+  assert.equal(auto.primeira?.tipo, "pareado");
+  assert.ok(auto.primeira.token.length >= 32);
+  auto.ws.close();
+  const autoChrome = await conectarExtensaoSimulada({ automatico: true }, "chrome-extension://abcdefghijklmnopabcdefghijklmnop");
+  assert.equal(autoChrome.primeira?.tipo, "pareado");
+  autoChrome.ws.close();
+  const site = await conectarExtensaoSimulada({ automatico: true }, "https://site-malicioso.com");
+  assert.equal(site.primeira, null, "páginas da web são recusadas pela origem");
+  const desl = await reqJson("/painel/pareamento-automatico", { ligado: false }, { "X-KTN-Bridge": "1" });
+  assert.equal(desl.status, 200);
+  const recusado = await conectarExtensaoSimulada({ automatico: true }, "moz-extension://4b1c2d3e-aaaa-bbbb-cccc-1234567890ab");
+  assert.match(recusado.primeira?.mensagem ?? "", /automática está desligada/);
+  recusado.ws.close();
+  await reqJson("/painel/pareamento-automatico", { ligado: true }, { "X-KTN-Bridge": "1" });
 
   // 3. Bancos bloqueados por padrão (não permite liberar)
   const tentarBanco = await reqJson("/painel/dominio/liberar", { dominio: "nubank.com.br" }, { "X-KTN-Bridge": "1" });

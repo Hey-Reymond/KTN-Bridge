@@ -1,6 +1,6 @@
 {
   "name": "ktn-bridge-hub",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hub local do KTN Bridge: ponte aberta (WebSocket + MCP + REST) entre Firefox/Chromium e qualquer IA",
   "type": "module",
   "main": "dist/index.js",

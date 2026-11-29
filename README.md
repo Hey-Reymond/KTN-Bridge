@@ -20,7 +20,8 @@ Feito pela **KTN Dev** com foco principal no **Firefox**.
 Controlar o navegador onde você está logado exige proteção real:
 
 - **Só `127.0.0.1`:** o hub não escuta na rede externa e a extensão só conecta em `ws://127.0.0.1`.
-- **Pareamento com código de 6 dígitos:** a extensão só conecta depois de digitar o código exibido no painel do hub — impedindo que outro programa do PC sequestre a conexão.
+- **Conexão automática segura:** você clica em **Conectar** uma vez na extensão e ela passa a se conectar sozinha ao hub deste PC (só `127.0.0.1`), sem código. O hub só aceita isso de extensões de navegador (origem `moz-extension://` / `chrome-extension://`, que sites não conseguem imitar) e dá para desligar no painel.
+- **Código de 6 dígitos (opcional):** para scripts, ou se você desligar a conexão automática.
 - **Domínios liberados um a um:** nada é lido ou controlado até você aprovar o domínio (em 1 clique no popup do Firefox ou no painel local).
 - **Bancos, governo e cofres de senha bloqueados por padrão:** domínios sensíveis (Itaú, Bradesco, BB, Nubank, Caixa, gov.br, 1Password, Bitwarden, contas Google/Microsoft etc.) e páginas internas (`about:*`, `moz-extension:*`) são protegidos automaticamente — inclusive com título e URL mascarados em `listar_abas`.
 - **Confirmação para ações que alteram algo:** clicar, digitar, enviar formulário, executar JavaScript e fechar aba pedem sua aprovação no painel antes de rodar.
@@ -55,7 +56,7 @@ Isso gera:
 **Para testar agora no Firefox:**
 1. Abra `about:debugging#/runtime/this-firefox` no Firefox.
 2. Clique em **Carregar extensão temporária…** e escolha `extensao/dist/firefox/manifest.json`.
-3. Clique no ícone do **KTN Bridge** na barra do Firefox, digite o código de 6 dígitos do painel e clique em **Parear**.
+3. Na página de boas-vindas que abre (ou no ícone do **KTN Bridge** na barra), clique em **Conectar**. Pronto: daqui pra frente ela reconecta sozinha sempre que o hub ou o KTN Office estiver aberto, mesmo se você abrir o navegador antes.
 4. No site que quiser liberar, clique no ícone do KTN Bridge e clique em **Liberar este domínio**.
 
 > **Instalação permanente no Firefox:** para instalar de forma definitiva no Firefox estável, envie `extensao/dist/ktn-bridge-firefox.xpi` para assinatura na Mozilla (AMO, pode ser *Self-distributed / Unlisted* sem publicar na loja).

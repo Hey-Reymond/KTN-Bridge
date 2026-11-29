@@ -170,6 +170,24 @@ export class SegurancaBridge {
     return token;
   }
 
+  /**
+   * Pareamento automático: só para conexões vindas de uma extensão de navegador (origem moz-extension:// ou
+   * chrome-extension://, que páginas da web não conseguem falsificar), quando o usuário já autorizou na própria extensão.
+   */
+  parearAutomatico(navegador: string, versao?: string): string | null {
+    if (!this.cfg.pareamentoAutomatico) return null;
+    const token = gerarToken();
+    this.cfg.tokensPareados.push({ token, navegador: (navegador || "firefox").slice(0, 40), versao: versao?.slice(0, 30), pareadoEm: new Date().toISOString() });
+    this.salvar();
+    this.registrarLog("extensao", "parear", "local", "ok", `Extensão ${navegador} conectada automaticamente.`);
+    return token;
+  }
+
+  definirPareamentoAutomatico(ligado: boolean) {
+    this.cfg.pareamentoAutomatico = ligado;
+    this.salvar();
+  }
+
   validarToken(token: string): boolean {
     if (!token) return false;
     return this.cfg.tokensPareados.some((t) => {

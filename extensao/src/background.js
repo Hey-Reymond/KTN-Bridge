@@ -1,5 +1,7 @@
 // Background do KTN Bridge (Firefox-first MV3 + compatível com Chromium).
-// Conecta exclusivamente ao hub local em 127.0.0.1 via WebSocket com pareamento por código.
+// Conecta exclusivamente ao hub local em 127.0.0.1 via WebSocket.
+// Conexão automática: depois de o usuário clicar em "Conectar" uma vez, a extensão encontra o hub sozinha
+// (agora e sempre que ele for aberto) e recebe um token, sem digitar código. O código continua como opção.
 
 const ext = globalThis.ktnBrowser;
 const PORTA_PADRAO = 7788;
@@ -13,6 +15,8 @@ const estado = {
   ultimoErro: "",
   navegador: "firefox",
   versao: "",
+  autoAutorizado: false, // o usuário clicou em "Conectar" nesta extensão
+  hubEncontrado: false,
 };
 
 let ws = null;
@@ -42,8 +46,9 @@ function atualizarBadge() {
 }
 
 async function carregarStorage() {
-  const dados = await ext.storage.local.get(["ktn_token", "ktn_porta"]);
+  const dados = await ext.storage.local.get(["ktn_token", "ktn_porta", "ktn_auto"]);
   tokenSalvo = typeof dados.ktn_token === "string" ? dados.ktn_token : "";
+  estado.autoAutorizado = dados.ktn_auto === true;
   estado.porta = portaSegura(dados.ktn_porta ?? PORTA_PADRAO);
   estado.pareado = !!tokenSalvo;
   const nav = await globalThis.ktnDetectarNavegador();
@@ -53,7 +58,7 @@ async function carregarStorage() {
 
 function agendarReconexao() {
   if (reconectarTimer) clearTimeout(reconectarTimer);
-  if (!tokenSalvo) return;
+  if (!tokenSalvo && !estado.autoAutorizado) return;
   const espera = Math.min(15_000, 1500 * Math.pow(1.4, tentativa++));
   reconectarTimer = setTimeout(() => conectar(), espera);
 }
@@ -78,11 +83,12 @@ function conectar(codigoPareamento) {
 
   socket.onopen = () => {
     tentativa = 0;
+    estado.hubEncontrado = true;
     const ola = {
       tipo: "ola",
       navegador: estado.navegador,
       versao: estado.versao,
-      ...(codigoPareamento ? { codigo: codigoPareamento } : { token: tokenSalvo }),
+      ...(codigoPareamento ? { codigo: codigoPareamento } : tokenSalvo ? { token: tokenSalvo } : { automatico: true }),
     };
     socket.send(JSON.stringify(ola));
   };
@@ -119,6 +125,10 @@ function conectar(codigoPareamento) {
 
     if (msg.tipo === "erro") {
       estado.ultimoErro = msg.mensagem || "Erro no hub KTN Bridge.";
+      if (/conexão automática está desligada/i.test(estado.ultimoErro)) {
+        estado.autoAutorizado = false; // não fica tentando: o usuário decide no painel ou usa o código
+        await ext.storage.local.set({ ktn_auto: false });
+      }
       if (/inválido|Não pareado/i.test(estado.ultimoErro)) {
         tokenSalvo = "";
         estado.pareado = false;
@@ -147,9 +157,12 @@ function conectar(codigoPareamento) {
     estado.conectado = false;
     atualizarBadge();
     if (ev.code === 4001) {
+      const tinhaToken = !!tokenSalvo;
       tokenSalvo = "";
       estado.pareado = false;
       ext.storage.local.remove("ktn_token").catch(() => {});
+      // Token antigo recusado (ex.: "Desconectar todos" no painel): com a conexão automática autorizada, tenta de novo sem token.
+      if (tinhaToken && estado.autoAutorizado) agendarReconexao();
       return;
     }
     agendarReconexao();
@@ -288,7 +301,21 @@ ext.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       await new Promise((r) => setTimeout(r, 700));
       return { estado };
     }
+    if (msg?.tipo === "conectar_auto") {
+      estado.autoAutorizado = true;
+      await ext.storage.local.set({ ktn_auto: true });
+      conectar();
+      for (let i = 0; i < 10 && !estado.conectado; i++) await new Promise((r) => setTimeout(r, 200));
+      if (!estado.conectado && !estado.ultimoErro) estado.ultimoErro = "O KTN Bridge não está aberto neste PC. Ele conecta sozinho assim que for aberto.";
+      return { estado };
+    }
+    if (msg?.tipo === "procurar_hub") {
+      estado.hubEncontrado = await hubAberto();
+      return { estado };
+    }
     if (msg?.tipo === "desparear") {
+      estado.autoAutorizado = false;
+      await ext.storage.local.set({ ktn_auto: false });
       tokenSalvo = "";
       estado.pareado = false;
       estado.conectado = false;
@@ -300,7 +327,7 @@ ext.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.tipo === "salvar_porta") {
       estado.porta = portaSegura(msg.porta);
       await ext.storage.local.set({ ktn_porta: estado.porta });
-      if (tokenSalvo) conectar();
+      if (tokenSalvo || estado.autoAutorizado) conectar();
       return { estado };
     }
     if (msg?.tipo === "pausar" && ws?.readyState === WebSocket.OPEN) {
@@ -332,12 +359,27 @@ ext.alarms?.onAlarm.addListener((alarm) => {
   if (alarm.name !== "ktn-keepalive") return;
   if (ws && ws.readyState === WebSocket.OPEN) {
     try { ws.send(JSON.stringify({ tipo: "ping" })); } catch { /* reconecta no close */ }
-  } else if (tokenSalvo) {
-    conectar();
+  } else if (tokenSalvo || estado.autoAutorizado) {
+    conectar(); // o hub foi aberto depois do navegador: conecta sozinho
   }
+});
+
+/** O hub está aberto neste PC? (só consulta o status público em 127.0.0.1) */
+async function hubAberto() {
+  try {
+    const r = await fetch(`http://127.0.0.1:${estado.porta}/api/v1/status`, { signal: AbortSignal.timeout(1500) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Primeira instalação: abre a página de boas-vindas com o botão "Conectar".
+ext.runtime.onInstalled?.addListener((info) => {
+  if (info.reason === "install") ext.runtime.openOptionsPage();
 });
 
 carregarStorage().then(() => {
   atualizarBadge();
-  if (tokenSalvo) conectar();
+  if (tokenSalvo || estado.autoAutorizado) conectar();
 });

@@ -47,11 +47,11 @@ export class PonteNavegador {
         ws.close(4003, "Origem não permitida");
         return;
       }
-      this.gerenciarConexao(ws);
+      this.gerenciarConexao(ws, !!origem && /^(moz-extension|chrome-extension):\/\//i.test(origem));
     });
   }
 
-  private gerenciarConexao(ws: WebSocket) {
+  private gerenciarConexao(ws: WebSocket, deExtensao = false) {
     let clienteId: string | null = null;
     const timeoutAuth = setTimeout(() => {
       if (!clienteId) ws.close(4008, "Tempo esgotado no pareamento");
@@ -79,6 +79,8 @@ export class PonteNavegador {
 
         if (typeof msg.token === "string" && this.seguranca.validarToken(msg.token)) {
           // Reconexão autenticada
+        } else if (msg.automatico === true && deExtensao && (novoToken = this.seguranca.parearAutomatico(nav, versao))) {
+          // Extensão instalada no navegador e autorizada pelo usuário nela: conecta sem código.
         } else if (typeof msg.codigo === "string") {
           novoToken = this.seguranca.parearComCodigo(msg.codigo, nav, versao);
           if (!novoToken) {
@@ -87,7 +89,7 @@ export class PonteNavegador {
             return;
           }
         } else {
-          ws.send(JSON.stringify({ tipo: "erro", mensagem: "Informe o código de pareamento exibido no KTN Bridge." }));
+          ws.send(JSON.stringify({ tipo: "erro", mensagem: msg.automatico ? "A conexão automática está desligada no painel do KTN Bridge. Use o código de pareamento." : "Informe o código de pareamento exibido no KTN Bridge." }));
           ws.close(4001, "Não pareado");
           return;
         }
