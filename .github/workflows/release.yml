@@ -1,0 +1,56 @@
+name: Release
+
+# Crie uma tag (ex.: git tag v0.1.0 && git push origin v0.1.0) e esta automação publica
+# a extensão (Firefox .xpi e Chromium .zip) na página de Releases.
+# Assinatura do Firefox (para instalar de vez, sem ser "temporária"): crie as chaves em
+# https://addons.mozilla.org/developers/addon/api/key/ e salve como segredos do repositório
+# AMO_JWT_ISSUER e AMO_JWT_SECRET (Settings → Secrets and variables → Actions).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testar o hub
+        working-directory: hub
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Empacotar a extensão
+        run: node extensao/scripts/build.mjs
+      - name: Assinar para o Firefox (se as chaves da Mozilla estiverem configuradas)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ]; then
+            echo "Sem chaves da Mozilla: a release leva o .xpi sem assinatura (só instala como temporária)."
+            exit 0
+          fi
+          npx --yes web-ext sign --channel=unlisted --source-dir extensao/dist/firefox \
+            --artifacts-dir extensao/dist/assinado --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+          cp extensao/dist/assinado/*.xpi extensao/dist/ktn-bridge-firefox.xpi
+      - name: Somas de verificação
+        run: cd extensao/dist && sha256sum ktn-bridge-firefox.xpi ktn-bridge-chromium.zip > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            extensao/dist/ktn-bridge-firefox.xpi
+            extensao/dist/ktn-bridge-chromium.zip
+            extensao/dist/SHA256SUMS.txt
+          generate_release_notes: true
+          body: |
+            ## Instalar
+            - **Firefox:** baixe `ktn-bridge-firefox.xpi` e arraste para uma janela do Firefox.
+            - **Chrome / Brave / Edge:** extraia `ktn-bridge-chromium.zip`, abra `chrome://extensions`, ligue o *Modo do desenvolvedor* e clique em *Carregar sem compactação*.
+            - **Hub:** já vem dentro do [KTN Office](https://github.com/Hey-Reymond/KTN-Office), ou rode `cd hub && npm install && npm start`.
