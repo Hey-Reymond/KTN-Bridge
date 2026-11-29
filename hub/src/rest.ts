@@ -126,6 +126,7 @@ export function montarRestEPainel(app: Express, ponte: PonteNavegador, porta: nu
         pausado: cfg.pausado,
         confirmarEscrita: cfg.confirmarEscrita,
         pareamentoAutomatico: cfg.pareamentoAutomatico,
+        liberarTodos: cfg.liberarTodos,
         dominiosLiberados: cfg.dominiosLiberados,
         dominiosBloqueados: cfg.dominiosBloqueados,
         dominiosProtegidosQtd: DOMINIOS_BLOQUEADOS_PADRAO.length,
@@ -147,6 +148,7 @@ export function montarRestEPainel(app: Express, ponte: PonteNavegador, porta: nu
       ponte.difundirEstado();
     }),
   );
+  painel.post("/liberar-todos", protegido, tentar((req) => { ponte.seguranca.definirLiberarTodos(!!req.body?.ligado); ponte.difundirEstado(); }));
   painel.post("/pareamento-automatico", protegido, tentar((req) => ponte.seguranca.definirPareamentoAutomatico(!!req.body?.ligado)));
   painel.post(
     "/confirmar-escrita",

@@ -22,14 +22,7 @@
 <body>
 <div class="wrap">
   <h1>🦊 KTN Bridge</h1>
-  <div class="card" id="boasVindas">
-    <h2>Conectar ao seu PC</h2>
-    <small id="txtStatus">Procurando o KTN Bridge neste computador…</small>
-    <div class="linha">
-      <button id="btnConectar" class="btn primario" type="button">Conectar automaticamente</button>
-    </div>
-    <small>Um clique e pronto: a extensão passa a se conectar sozinha ao hub deste computador (só <code>127.0.0.1</code>) sempre que ele estiver aberto, sem código. As IAs só acessam os sites que você liberar.</small>
-  </div>
+  <p><small>A extensão fica quieta em segundo plano. Quando uma IA do seu PC (Claude, Codex, Antigravity, Gemini…) precisar do navegador, ela abre o KTN Bridge e a extensão conecta sozinha. Sites de banco, governo e senhas ficam sempre protegidos.</small></p>
   <div class="card">
     <h2>Servidor local (127.0.0.1)</h2>
     <small>A extensão aceita conexão apenas com <code>127.0.0.1</code> no seu próprio computador. Padrão do KTN Bridge: porta <code>7788</code>.</small>
@@ -41,10 +34,10 @@
     <small id="msg"></small>
   </div>
   <div class="card">
-    <h2>Desconectar</h2>
-    <small>Para parar de conectar automaticamente e esquecer este PC:</small>
+    <h2>Desligar</h2>
+    <small>Impede as IAs de usarem este navegador até você ligar de novo (no ícone da extensão):</small>
     <div class="linha">
-      <button id="btnDesparear" class="btn perigo" type="button">Desconectar e esquecer</button>
+      <button id="btnDesparear" class="btn perigo" type="button">Desligar acesso das IAs</button>
     </div>
   </div>
 </div>

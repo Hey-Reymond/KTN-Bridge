@@ -11,6 +11,13 @@ import { iniciarBridge } from "../src/index.js";
 const tmp = mkdtempSync(path.join(tmpdir(), "ktn-bridge-test-"));
 const cfgArq = path.join(tmp, "config.json");
 const srv = await iniciarBridge({ porta: 0, arquivoConfig: cfgArq });
+// Padrão novo: tudo liberado (menos protegidos) e sem confirmação. Este teste cobre o modo restrito.
+assert.equal(srv.seguranca.config().liberarTodos, true);
+assert.equal(srv.seguranca.config().confirmarEscrita, false);
+assert.equal(srv.seguranca.avaliarUrl("https://app.nubank.com.br").permitido, false, "bancos continuam protegidos");
+assert.equal(srv.seguranca.avaliarUrl("https://example.com").permitido, true, "outros sites liberados por padrão");
+srv.seguranca.definirLiberarTodos(false);
+srv.seguranca.definirConfirmarEscrita(true);
 const BASE = `http://127.0.0.1:${srv.porta}`;
 const WS_URL = `ws://127.0.0.1:${srv.porta}/ws`;
 

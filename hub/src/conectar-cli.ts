@@ -1,16 +1,20 @@
-import { conectarCliente, snippetsConexao, type AlvoConexao } from "./conectar.js";
+import { conectarCliente, conectarTodas, detectarIas, snippetsConexao, type AlvoConexao } from "./conectar.js";
 
 const ALVOS: AlvoConexao[] = ["claude-code", "antigravity", "gemini-cli", "codex", "claude-desktop", "ktn-office"];
-const alvo = process.argv[2] as AlvoConexao | undefined;
+const alvo = process.argv[2] as AlvoConexao | "todas" | undefined;
 
-if (!alvo || !ALVOS.includes(alvo)) {
-  console.log("Uso: npm run conectar -- <alvo>\n");
-  console.log("Alvos disponíveis:", ALVOS.join(", "));
-  console.log("\nURLs locais do KTN Bridge:");
-  console.log(JSON.stringify(snippetsConexao(), null, 2));
-  process.exit(alvo ? 1 : 0);
+if (!alvo || alvo === "todas") {
+  const achadas = detectarIas();
+  console.log(achadas.length ? `IAs encontradas: ${achadas.join(", ")}\n` : "Nenhuma IA encontrada neste PC (Claude Code, Codex, Antigravity, Gemini CLI, Claude Desktop).");
+  for (const linha of conectarTodas()) console.log(linha);
+  console.log("\nPronto. Agora é só pedir para a IA usar o navegador: ela liga o KTN Bridge sozinha.");
+  process.exit(0);
 }
-
+if (!ALVOS.includes(alvo)) {
+  console.log("Uso: npm run conectar [-- <alvo>]\nAlvos:", ALVOS.join(", "));
+  console.log(JSON.stringify(snippetsConexao(), null, 2));
+  process.exit(1);
+}
 try {
   console.log(conectarCliente(alvo));
 } catch (e) {

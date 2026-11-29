@@ -1,7 +1,7 @@
 // Background do KTN Bridge (Firefox-first MV3 + compatível com Chromium).
 // Conecta exclusivamente ao hub local em 127.0.0.1 via WebSocket.
-// Conexão automática: depois de o usuário clicar em "Conectar" uma vez, a extensão encontra o hub sozinha
-// (agora e sempre que ele for aberto) e recebe um token, sem digitar código. O código continua como opção.
+// Fica quieta em segundo plano: assim que alguma IA abrir o KTN Bridge (ou o KTN Office), conecta sozinha,
+// sem página, sem código. Instalar a extensão é a permissão; "Desconectar" no popup desliga.
 
 const ext = globalThis.ktnBrowser;
 const PORTA_PADRAO = 7788;
@@ -48,7 +48,8 @@ function atualizarBadge() {
 async function carregarStorage() {
   const dados = await ext.storage.local.get(["ktn_token", "ktn_porta", "ktn_auto"]);
   tokenSalvo = typeof dados.ktn_token === "string" ? dados.ktn_token : "";
-  estado.autoAutorizado = dados.ktn_auto === true;
+  // Instalar a extensão já é a permissão: conecta sozinha. Só para se o usuário clicar em "Desconectar".
+  estado.autoAutorizado = dados.ktn_auto !== false;
   estado.porta = portaSegura(dados.ktn_porta ?? PORTA_PADRAO);
   estado.pareado = !!tokenSalvo;
   const nav = await globalThis.ktnDetectarNavegador();
@@ -173,6 +174,7 @@ function aplicarEstadoHub(st) {
   if (!st) return;
   estado.pausado = !!st.pausado;
   estado.dominiosLiberados = Array.isArray(st.dominiosLiberados) ? st.dominiosLiberados : [];
+  estado.liberarTodos = st.liberarTodos !== false;
 }
 
 async function esperarCarregamento(tabId, timeoutMs = 15_000) {
@@ -373,11 +375,6 @@ async function hubAberto() {
     return false;
   }
 }
-
-// Primeira instalação: abre a página de boas-vindas com o botão "Conectar".
-ext.runtime.onInstalled?.addListener((info) => {
-  if (info.reason === "install") ext.runtime.openOptionsPage();
-});
 
 carregarStorage().then(() => {
   atualizarBadge();

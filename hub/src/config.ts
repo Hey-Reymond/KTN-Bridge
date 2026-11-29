@@ -16,6 +16,8 @@ export interface ConfigBridge {
   confirmarEscrita: boolean;
   /** Endereço local do KTN Office para integração direta. */
   ktnOfficeUrl: string;
+  /** Quando true (padrão), as IAs usam qualquer site, menos os protegidos (bancos, governo, senhas) e os que você bloquear. */
+  liberarTodos: boolean;
   /** Quando true (padrão), a extensão instalada no navegador conecta sozinha, sem digitar código (o "sim" é dado nela, num clique). */
   pareamentoAutomatico: boolean;
 }
@@ -25,8 +27,9 @@ const PADRAO: ConfigBridge = {
   dominiosLiberados: [],
   dominiosBloqueados: [],
   pausado: false,
-  confirmarEscrita: true,
+  confirmarEscrita: false,
   ktnOfficeUrl: "http://127.0.0.1:7777",
+  liberarTodos: true,
   pareamentoAutomatico: true,
 };
 
@@ -44,9 +47,10 @@ export function carregarConfig(arquivo = caminhoConfig()): ConfigBridge {
       dominiosLiberados: Array.isArray(bruto.dominiosLiberados) ? bruto.dominiosLiberados : [],
       dominiosBloqueados: Array.isArray(bruto.dominiosBloqueados) ? bruto.dominiosBloqueados : [],
       pausado: !!bruto.pausado,
-      confirmarEscrita: bruto.confirmarEscrita !== false,
+      confirmarEscrita: bruto.confirmarEscrita === true,
       ktnOfficeUrl: typeof bruto.ktnOfficeUrl === "string" && bruto.ktnOfficeUrl ? bruto.ktnOfficeUrl : PADRAO.ktnOfficeUrl,
       pareamentoAutomatico: bruto.pareamentoAutomatico !== false,
+      liberarTodos: bruto.liberarTodos !== false,
     };
   } catch {
     return structuredClone(PADRAO);

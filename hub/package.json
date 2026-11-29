@@ -9,8 +9,10 @@
     "start": "tsx src/index.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "tsx test/bridge.ts",
-    "conectar": "tsx src/conectar-cli.ts"
+    "test": "tsx test/bridge.ts && tsx test/stdio.ts",
+    "conectar": "tsx src/conectar-cli.ts",
+    "instalar": "npm install && npm run build && node dist/conectar-cli.js",
+    "mcp": "node dist/stdio.js"
   },
   "license": "MIT",
   "dependencies": {

@@ -94,8 +94,9 @@
   <div class="grade">
     <section class="card">
       <h2>1. Conectar o navegador</h2>
-      <p class="sub"><b>Automático:</b> com a extensão instalada, clique no ícone do KTN Bridge no navegador e em <b>Conectar</b>. Depois disso ela se reconecta sozinha sempre que o hub estiver aberto.</p>
+      <p class="sub"><b>Automático:</b> com a extensão instalada, ela conecta sozinha sempre que alguma IA abrir o KTN Bridge.</p>
       <label class="switch" style="margin:4px 0 10px"><input type="checkbox" id="chkAuto" checked> Permitir conexão automática da extensão (sem código)</label>
+      <label class="switch" style="margin:0 0 10px"><input type="checkbox" id="chkTodos" checked> IAs podem usar qualquer site (menos bancos, governo e senhas). Desligado: só os domínios liberados abaixo.</label>
       <p class="sub">Ou pelo código (para scripts e quando a conexão automática estiver desligada):</p>
       <div class="codigoBox">
         <span class="codigo" id="codigo">---</span>
@@ -169,6 +170,7 @@ function render() {
   $("#codigo").textContent = estado.codigoPareamento;
   $("#chkConfirmar").checked = !!estado.confirmarEscrita;
   $("#chkAuto").checked = estado.pareamentoAutomatico !== false;
+  $("#chkTodos").checked = estado.liberarTodos !== false;
   $("#qtdProtegidos").textContent = String(estado.dominiosProtegidosQtd || 0);
 
   const navs = estado.navegadores || [];
@@ -227,6 +229,9 @@ async function atualizar() {
 
 $("#btnPausa").addEventListener("click", async () => {
   try { await api("pausa", { pausado: !estado?.pausado }); atualizar(); } catch (e) { avisar(e.message); }
+});
+$("#chkTodos").addEventListener("change", async (ev) => {
+  try { await api("liberar-todos", { ligado: ev.target.checked }); atualizar(); } catch (e) { avisar(e.message); }
 });
 $("#chkAuto").addEventListener("change", async (ev) => {
   try { await api("pareamento-automatico", { ligado: ev.target.checked }); atualizar(); } catch (e) { avisar(e.message); }

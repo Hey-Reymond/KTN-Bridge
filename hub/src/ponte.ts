@@ -112,6 +112,7 @@ export class PonteNavegador {
               pausado: cfg.pausado,
               confirmarEscrita: cfg.confirmarEscrita,
               dominiosLiberados: cfg.dominiosLiberados,
+              liberarTodos: cfg.liberarTodos,
             },
           }),
         );
@@ -169,6 +170,7 @@ export class PonteNavegador {
         pausado: cfg.pausado,
         confirmarEscrita: cfg.confirmarEscrita,
         dominiosLiberados: cfg.dominiosLiberados,
+              liberarTodos: cfg.liberarTodos,
       },
     });
     for (const c of this.clientes.values()) {

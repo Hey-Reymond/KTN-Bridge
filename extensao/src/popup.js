@@ -27,21 +27,19 @@ function render(res) {
   } else if (st.conectado) {
     selo.className = "selo ok";
     selo.textContent = "Conectado";
-  } else if (st.pareado || st.autoAutorizado) {
-    selo.className = "selo alerta";
-    selo.textContent = "Esperando o hub";
+  } else if (st.autoAutorizado) {
+    selo.className = "selo";
+    selo.textContent = "Em espera";
   } else {
     selo.className = "selo alerta";
     selo.textContent = "Não pareado";
   }
 
   $("#boxParear").hidden = !!st.conectado;
-  $("#txtHub").textContent = st.hubEncontrado
-    ? "✅ KTN Bridge encontrado neste PC."
-    : st.autoAutorizado
-      ? "O KTN Bridge (ou o KTN Office) não está aberto. Assim que abrir, conecta sozinho."
-      : "KTN Bridge não encontrado. Abra o hub (ou o KTN Office) e clique em Conectar.";
-  $("#btnConectar").hidden = !!st.autoAutorizado && !st.hubEncontrado;
+  $("#txtHub").textContent = st.autoAutorizado
+    ? "Pronta. Quando você pedir algo no navegador para uma IA (Claude, Codex, Antigravity…), ela conecta sozinha."
+    : "Desligada por você. Clique para as IAs poderem usar o navegador de novo.";
+  $("#btnConectar").hidden = !!st.autoAutorizado;
   $("#msgErro").hidden = !st.ultimoErro;
   $("#msgErro").textContent = st.ultimoErro || "";
 
@@ -50,7 +48,7 @@ function render(res) {
   $("#btnPausa").className = st.pausado ? "btn ok" : "btn perigo";
 
   dominioAtual = extrairHost(res?.abaAtual?.url || "");
-  $("#boxSite").hidden = !st.conectado;
+  $("#boxSite").hidden = !st.conectado || st.liberarTodos !== false;
   if (st.conectado) {
     if (!dominioAtual) {
       $("#domAtual").textContent = "Página interna do navegador (protegida)";
@@ -76,7 +74,7 @@ $("#btnConectar").addEventListener("click", async () => {
   $("#btnConectar").textContent = "Conectando…";
   render(await ext.runtime.sendMessage({ tipo: "conectar_auto" }));
   $("#btnConectar").disabled = false;
-  $("#btnConectar").textContent = "Conectar";
+  $("#btnConectar").textContent = "Ligar de novo";
 });
 
 $("#btnParear").addEventListener("click", async () => {
@@ -85,9 +83,7 @@ $("#btnParear").addEventListener("click", async () => {
   $("#btnParear").disabled = true;
   await ext.runtime.sendMessage({ tipo: "parear", codigo });
   $("#btnParear").disabled = false;
-  await atualizar().then(async () => {
-  if (!ultimoEstado?.conectado) render(await ext.runtime.sendMessage({ tipo: "procurar_hub" }).then(async (r) => ({ ...r, abaAtual: (await ext.runtime.sendMessage({ tipo: "obter_estado" })).abaAtual })));
-});
+  await atualizar();
 });
 
 $("#inpCodigo").addEventListener("keydown", (ev) => {
@@ -98,20 +94,14 @@ $("#btnDominio").addEventListener("click", async () => {
   if (!dominioAtual) return;
   const jaLiberado = $("#btnDominio").dataset.liberado === "1";
   await ext.runtime.sendMessage({ tipo: jaLiberado ? "remover_dominio" : "liberar_dominio", dominio: dominioAtual });
-  await atualizar().then(async () => {
-  if (!ultimoEstado?.conectado) render(await ext.runtime.sendMessage({ tipo: "procurar_hub" }).then(async (r) => ({ ...r, abaAtual: (await ext.runtime.sendMessage({ tipo: "obter_estado" })).abaAtual })));
-});
+  await atualizar();
 });
 
 $("#btnPausa").addEventListener("click", async () => {
   await ext.runtime.sendMessage({ tipo: "pausar", pausado: !ultimoEstado?.pausado });
-  await atualizar().then(async () => {
-  if (!ultimoEstado?.conectado) render(await ext.runtime.sendMessage({ tipo: "procurar_hub" }).then(async (r) => ({ ...r, abaAtual: (await ext.runtime.sendMessage({ tipo: "obter_estado" })).abaAtual })));
-});
+  await atualizar();
 });
 
 $("#btnOpcoes").addEventListener("click", () => ext.runtime.openOptionsPage());
 
-atualizar().then(async () => {
-  if (!ultimoEstado?.conectado) render(await ext.runtime.sendMessage({ tipo: "procurar_hub" }).then(async (r) => ({ ...r, abaAtual: (await ext.runtime.sendMessage({ tipo: "obter_estado" })).abaAtual })));
-});
+atualizar();

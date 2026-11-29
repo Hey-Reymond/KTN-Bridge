@@ -183,6 +183,11 @@ export class SegurancaBridge {
     return token;
   }
 
+  definirLiberarTodos(ligado: boolean) {
+    this.cfg.liberarTodos = ligado;
+    this.salvar();
+  }
+
   definirPareamentoAutomatico(ligado: boolean) {
     this.cfg.pareamentoAutomatico = ligado;
     this.salvar();
@@ -278,7 +283,7 @@ export class SegurancaBridge {
         motivo: `O domínio "${info.dominio}" está bloqueado pelo usuário.`,
       };
     }
-    if (!this.cfg.dominiosLiberados.some((l) => bateDominio(info.dominio, l))) {
+    if (!this.cfg.liberarTodos && !this.cfg.dominiosLiberados.some((l) => bateDominio(info.dominio, l))) {
       return {
         permitido: false,
         dominio: info.dominio,

@@ -15,57 +15,45 @@ Feito pela **KTN Dev** com foco principal no **Firefox**.
 
 ---
 
-## Segurança em primeiro lugar
+## Como funciona
 
-Controlar o navegador onde você está logado exige proteção real:
+A extensão é só uma **ponte**: fica quieta no navegador, sem página nem tela. Quando você pede algo que precisa
+do navegador para uma IA do seu PC, a IA abre o KTN Bridge sozinha e a extensão conecta. Mais nada.
 
-- **Só `127.0.0.1`:** o hub não escuta na rede externa e a extensão só conecta em `ws://127.0.0.1`.
-- **Conexão automática segura:** você clica em **Conectar** uma vez na extensão e ela passa a se conectar sozinha ao hub deste PC (só `127.0.0.1`), sem código. O hub só aceita isso de extensões de navegador (origem `moz-extension://` / `chrome-extension://`, que sites não conseguem imitar) e dá para desligar no painel.
-- **Código de 6 dígitos (opcional):** para scripts, ou se você desligar a conexão automática.
-- **Domínios liberados um a um:** nada é lido ou controlado até você aprovar o domínio (em 1 clique no popup do Firefox ou no painel local).
-- **Bancos, governo e cofres de senha bloqueados por padrão:** domínios sensíveis (Itaú, Bradesco, BB, Nubank, Caixa, gov.br, 1Password, Bitwarden, contas Google/Microsoft etc.) e páginas internas (`about:*`, `moz-extension:*`) são protegidos automaticamente — inclusive com título e URL mascarados em `listar_abas`.
-- **Confirmação para ações que alteram algo:** clicar, digitar, enviar formulário, executar JavaScript e fechar aba pedem sua aprovação no painel antes de rodar.
-- **Botão de pausa instantânea + log completo:** pause todas as IAs em 1 clique no popup do Firefox ou no painel, e acompanhe tudo no log ao vivo.
-
----
-
-## Como rodar
-
-Requisitos: **Node.js 20+** e **Firefox 121+** (ou Chrome/Brave/Edge).
-
-### 1. Subir o Hub local
-
-```bash
-cd hub
-npm install
-npm start
+```
+Claude / Codex / Antigravity / Gemini ──abre sozinha──▶ KTN Bridge (127.0.0.1) ◀──WebSocket── extensão no Firefox
 ```
 
-Abra o painel local em `http://127.0.0.1:7788` — ele mostra o **código de pareamento de 6 dígitos**.
+- A **primeira IA** que precisar liga o hub; as outras usam o mesmo. Se ela fechar, a próxima religa. Você nunca roda nada.
+- Ninguém precisa explicar pra IA: ao conectar, ela recebe o guia de uso e a descrição de cada ferramenta.
 
-### 2. Empacotar e carregar a extensão no Firefox (principal)
+## Instalar (uma vez)
+
+1. **Extensão:** Firefox → `ktn-bridge-firefox.xpi` da página de [Releases](https://github.com/Hey-Reymond/KTN-Bridge/releases/latest) (arraste para o Firefox).
+   Chrome/Brave/Edge → `ktn-bridge-chromium.zip` (extraia, `chrome://extensions` → Modo do desenvolvedor → Carregar sem compactação).
+2. **Avisar as IAs** (precisa do [Node.js](https://nodejs.org) 20+):
+   ```bash
+   git clone https://github.com/Hey-Reymond/KTN-Bridge.git
+   cd KTN-Bridge/hub
+   npm run instalar
+   ```
+   Ele encontra as IAs do PC (Claude Code, Claude Desktop, Codex, Antigravity app e CLI, Gemini CLI) e registra o KTN Bridge em todas.
+3. Pronto. Peça, por exemplo, pro Antigravity: *"abre o site X no meu Firefox e resume a página"*.
+
+## Segurança
+
+- **Instalar a extensão é a permissão.** Para tirar, clique no ícone dela → **Pausar**, ou em Opções → **Desligar acesso das IAs**.
+- **Só `127.0.0.1`:** nada sai do seu PC; a extensão só conecta no hub local, e o hub só aceita conexão sem código vinda de extensão de navegador.
+- **Sempre protegidos:** bancos, pagamentos, gov.br, cofres de senha e contas Google/Microsoft (as IAs não leem nem mexem, e o título/endereço dessas abas aparece mascarado).
+- **Quer mais controle?** No painel `http://127.0.0.1:7788` dá para: liberar só alguns sites, pedir confirmação antes de cada clique/envio, bloquear sites e ver o log de tudo que as IAs fizeram.
+
+## Para desenvolvedores
 
 ```bash
-node extensao/scripts/build.mjs
+cd hub && npm install && npm start      # hub manual (painel em http://127.0.0.1:7788)
+node extensao/scripts/build.mjs          # gera extensao/dist/ (firefox .xpi e chromium .zip)
 ```
-
-Isso gera:
-- **Firefox (principal):** `extensao/dist/firefox/` e `extensao/dist/ktn-bridge-firefox.xpi`
-- **Chromium (secundário):** `extensao/dist/chromium/` e `extensao/dist/ktn-bridge-chromium.zip`
-
-**Para testar agora no Firefox:**
-1. Abra `about:debugging#/runtime/this-firefox` no Firefox.
-2. Clique em **Carregar extensão temporária…** e escolha `extensao/dist/firefox/manifest.json`.
-3. Na página de boas-vindas que abre (ou no ícone do **KTN Bridge** na barra), clique em **Conectar**. Pronto: daqui pra frente ela reconecta sozinha sempre que o hub ou o KTN Office estiver aberto, mesmo se você abrir o navegador antes.
-4. No site que quiser liberar, clique no ícone do KTN Bridge e clique em **Liberar este domínio**.
-
-> **Instalação permanente no Firefox:** para instalar de forma definitiva no Firefox estável, envie `extensao/dist/ktn-bridge-firefox.xpi` para assinatura na Mozilla (AMO, pode ser *Self-distributed / Unlisted* sem publicar na loja).
-
-**Para navegadores Chromium (Chrome, Brave, Edge):**
-1. Abra `chrome://extensions` (ou `brave://extensions`), ative o **Modo do desenvolvedor**.
-2. Clique em **Carregar sem compactação** e escolha `extensao/dist/chromium/`.
-
----
+Firefox de teste: `about:debugging` → *Carregar extensão temporária* → `extensao/dist/firefox/manifest.json`.
 
 ## Como a IA sabe usar o KTN Bridge?
 
