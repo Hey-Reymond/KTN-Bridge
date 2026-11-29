@@ -1,6 +1,6 @@
 # 🦊 KTN Bridge
 
-**Ponte universal aberta para controlar o seu Firefox (e navegadores baseados em Chromium) com qualquer IA do seu PC** — seja app desktop (Claude Desktop, Antigravity, ChatGPT), CLIs (Claude Code, Gemini CLI, Codex), scripts via API REST ou integrado ao **[KTN Office](https://github.com/Hey-Reymond/KTN-Office)**.
+**Ponte universal aberta para controlar o seu Firefox (e navegadores baseados em Chromium) com qualquer IA do seu PC** — seja app desktop (Claude, ChatGPT, Antigravity, GitHub Copilot), CLIs (Claude Code, Codex, Antigravity, Copilot), scripts via API REST ou integrado ao **[KTN Office](https://github.com/Hey-Reymond/KTN-Office)**.
 
 Feito pela **KTN Dev** com foco principal no **Firefox**.
 
@@ -21,7 +21,7 @@ A extensão é só uma **ponte**: fica quieta no navegador, sem página nem tela
 do navegador para uma IA do seu PC, a IA abre o KTN Bridge sozinha e a extensão conecta. Mais nada.
 
 ```
-Claude / Codex / Antigravity / Gemini ──abre sozinha──▶ KTN Bridge (127.0.0.1) ◀──WebSocket── extensão no Firefox
+Claude / ChatGPT / Copilot / Antigravity ──abre sozinha──▶ KTN Bridge (127.0.0.1) ◀──WebSocket── extensão no Firefox
 ```
 
 - A **primeira IA** que precisar liga o hub; as outras usam o mesmo. Se ela fechar, a próxima religa. Você nunca roda nada.
@@ -37,7 +37,14 @@ Claude / Codex / Antigravity / Gemini ──abre sozinha──▶ KTN Bridge (12
    cd KTN-Bridge/hub
    npm run instalar
    ```
-   Ele encontra as IAs do PC (Claude Code, Claude Desktop, Codex, Antigravity app e CLI, Gemini CLI) e registra o KTN Bridge em todas.
+   Ele encontra as IAs do PC e registra o KTN Bridge em todas:
+
+   | IA | CLI | App de desktop |
+   |---|---|---|
+   | Claude | Claude Code | Claude |
+   | OpenAI | Codex | ChatGPT (mesma configuração do Codex) |
+   | GitHub | Copilot CLI | GitHub Copilot (mesma configuração do CLI) |
+   | Google | Antigravity CLI | Antigravity (mesma configuração do CLI) |
 3. Pronto. Peça, por exemplo, pro Antigravity: *"abre o site X no meu Firefox e resume a página"*.
 
 ## Segurança
@@ -62,11 +69,12 @@ Firefox de teste: `about:debugging` → *Carregar extensão temporária* → `ex
    ```bash
    cd hub
    npm run conectar -- ktn-office
+   npm run conectar                 # todas as IAs encontradas
    npm run conectar -- claude-code
-   npm run conectar -- antigravity
-   npm run conectar -- gemini-cli
-   npm run conectar -- codex
    npm run conectar -- claude-desktop
+   npm run conectar -- codex        # Codex CLI + app ChatGPT
+   npm run conectar -- copilot      # Copilot CLI + app GitHub Copilot
+   npm run conectar -- antigravity  # Antigravity CLI + app
    ```
 3. **Para scripts e IAs sem MCP (REST API):**
    - API REST: `http://127.0.0.1:7788/api/v1/*`

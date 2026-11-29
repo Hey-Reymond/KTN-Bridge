@@ -4,7 +4,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export type AlvoConexao = "claude-code" | "antigravity" | "gemini-cli" | "codex" | "claude-desktop" | "ktn-office";
+/**
+ * Onde registrar o KTN Bridge. Alguns apps compartilham a configuração com o CLI:
+ * - codex: Codex CLI e app ChatGPT para desktop (~/.codex/config.toml)
+ * - copilot: Copilot CLI e app GitHub Copilot (~/.copilot/mcp-config.json)
+ * - antigravity: app e CLI do Antigravity (~/.gemini/config/mcp_config.json)
+ */
+export type AlvoConexao = "claude-code" | "claude-desktop" | "codex" | "copilot" | "antigravity" | "ktn-office";
 
 export function urlMcpBridge(porta = Number(process.env.KTN_BRIDGE_PORT ?? 7788), agente?: string): string {
   const base = `http://127.0.0.1:${porta}/mcp`;
@@ -22,6 +28,18 @@ function gravarJsonSeguro(arquivo: string, chave: string, nomeServidor: string, 
   }
   dados[chave] = { ...(dados[chave] || {}), [nomeServidor]: entrada };
   writeFileSync(arquivo, JSON.stringify(dados, null, 2) + "\n");
+}
+
+/** Grava (ou troca) a seção [mcp_servers.ktn-bridge] no config.toml do Codex, sem mexer no resto. */
+export function gravarCodexToml(arquivo: string, c: { command: string; args: string[] }) {
+  mkdirSync(path.dirname(arquivo), { recursive: true });
+  const atual = existsSync(arquivo) ? readFileSync(arquivo, "utf8") : "";
+  if (atual) writeFileSync(arquivo + ".bak", atual);
+  const lit = (v: string) => (v.includes("'") ? JSON.stringify(v) : `'${v}'`); // literal TOML: barras do Windows sem escape
+  const bloco = `[mcp_servers.ktn-bridge]\ncommand = ${lit(c.command)}\nargs = [${c.args.map(lit).join(", ")}]\n`;
+  // Tira a seção antiga (até o próximo cabeçalho [ ... ]) e põe a nova no fim.
+  const semAntiga = atual.replace(/^\[mcp_servers\.(?:ktn-bridge|"ktn-bridge")\][\s\S]*?(?=^\[|(?![\s\S]))/m, "").replace(/\s+$/, "");
+  writeFileSync(arquivo, (semAntiga ? semAntiga + "\n\n" : "") + bloco);
 }
 
 function arquivoClaudeDesktop(): string {
@@ -52,10 +70,10 @@ export function detectarIas(): AlvoConexao[] {
   const home = os.homedir();
   const achadas: AlvoConexao[] = [];
   if (existeComando("claude")) achadas.push("claude-code");
-  if (existeComando("codex")) achadas.push("codex");
-  if (existeComando("agy") || existsSync(path.join(home, ".gemini", "antigravity")) || existsSync(path.join(home, ".gemini", "config"))) achadas.push("antigravity");
-  if (existeComando("gemini")) achadas.push("gemini-cli");
   if (existsSync(path.dirname(arquivoClaudeDesktop()))) achadas.push("claude-desktop");
+  if (existeComando("codex") || existsSync(path.join(home, ".codex"))) achadas.push("codex");
+  if (existeComando("copilot") || existsSync(path.join(home, ".copilot"))) achadas.push("copilot");
+  if (existeComando("agy") || existsSync(path.join(home, ".gemini", "antigravity")) || existsSync(path.join(home, ".gemini", "config"))) achadas.push("antigravity");
   return achadas;
 }
 
@@ -88,16 +106,15 @@ export function conectarCliente(alvo: AlvoConexao, porta = Number(process.env.KT
       gravarJsonSeguro(arq, "mcpServers", "ktn-bridge", cmd("antigravity"));
       return "Antigravity (app e CLI): pronto. Reinicie se estiver aberto.";
     }
-    case "gemini-cli": {
-      const arq = path.join(os.homedir(), ".gemini", "settings.json");
-      gravarJsonSeguro(arq, "mcpServers", "ktn-bridge", { ...cmd("gemini"), trust: true });
-      return "Gemini CLI: pronto.";
-    }
     case "codex": {
-      const c = cmd("codex");
-      try { execFileSync("codex", ["mcp", "remove", "ktn-bridge"], { stdio: "ignore" }); } catch { /* não existia */ }
-      execFileSync("codex", ["mcp", "add", "ktn-bridge", "--", c.command, ...c.args], { stdio: "pipe" });
-      return "Codex: pronto.";
+      // Codex CLI e app ChatGPT para desktop leem o mesmo ~/.codex/config.toml (funciona mesmo sem o CLI instalado).
+      gravarCodexToml(path.join(os.homedir(), ".codex", "config.toml"), cmd("codex"));
+      return "Codex e app ChatGPT para desktop: pronto. Reinicie o app se estiver aberto.";
+    }
+    case "copilot": {
+      // Copilot CLI e app GitHub Copilot usam o mesmo ~/.copilot/mcp-config.json.
+      gravarJsonSeguro(path.join(os.homedir(), ".copilot", "mcp-config.json"), "mcpServers", "ktn-bridge", { type: "local", ...cmd("copilot"), tools: ["*"] });
+      return "GitHub Copilot (CLI e app): pronto.";
     }
     case "claude-desktop": {
       gravarJsonSeguro(arquivoClaudeDesktop(), "mcpServers", "ktn-bridge", cmd("claude-desktop"));
@@ -127,7 +144,7 @@ export function snippetsConexao(porta = Number(process.env.KTN_BRIDGE_PORT ?? 77
       "claude-code": `claude mcp add --scope user --transport http ktn-bridge "${url}?agent=claude"`,
       codex: `codex mcp add ktn-bridge --url "${url}?agent=codex"`,
       antigravity: `Adicionar em ~/.gemini/config/mcp_config.json -> mcpServers["ktn-bridge"] = { "serverUrl": "${url}?agent=antigravity" }`,
-      "gemini-cli": `Adicionar em ~/.gemini/settings.json -> mcpServers["ktn-bridge"] = { "httpUrl": "${url}?agent=gemini" }`,
+      copilot: `Adicionar em ~/.copilot/mcp-config.json -> mcpServers["ktn-bridge"] = { "type": "http", "url": "${url}?agent=copilot", "tools": ["*"] }`,
       "claude-desktop": `Adicionar em claude_desktop_config.json -> mcpServers["ktn-bridge"] = { "command": "npx", "args": ["-y", "mcp-remote", "${url}?agent=claude-desktop"] }`,
     },
   };

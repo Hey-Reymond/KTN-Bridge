@@ -206,7 +206,7 @@ export function montarRestEPainel(app: Express, ponte: PonteNavegador, porta: nu
     protegido,
     tentar((req) => {
       const alvo = String(req.body?.alvo ?? "") as AlvoConexao;
-      const validos: AlvoConexao[] = ["claude-code", "antigravity", "gemini-cli", "codex", "claude-desktop", "ktn-office"];
+      const validos: AlvoConexao[] = ["claude-code", "claude-desktop", "codex", "copilot", "antigravity", "ktn-office"];
       if (!validos.includes(alvo)) throw new Error("Alvo de conexão inválido.");
       return { mensagem: conectarCliente(alvo, porta) };
     }),

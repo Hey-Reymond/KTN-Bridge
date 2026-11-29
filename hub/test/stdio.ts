@@ -39,3 +39,33 @@ try {
   await b.close().catch(() => {});
   rmSync(tmp, { recursive: true, force: true });
 }
+
+// Registro nas IAs: Codex/ChatGPT (TOML), Copilot e Antigravity (JSON), sem estragar o que já existe.
+{
+  const { mkdtempSync: md, readFileSync: ler, writeFileSync: gravar, mkdirSync: mk } = await import("node:fs");
+  const casa = md(path.join(tmpdir(), "ktn-casa-"));
+  const antigo = process.env.HOME;
+  process.env.HOME = casa; process.env.USERPROFILE = casa;
+  try {
+    const { conectarCliente, gravarCodexToml } = await import("../src/conectar.js");
+    mk(path.join(casa, ".codex"));
+    gravar(path.join(casa, ".codex", "config.toml"), `model = "gpt"\n\n[mcp_servers.ktn-bridge]\ncommand = 'velho'\nargs = []\n\n[mcp_servers.office]\nurl = "http://127.0.0.1:7777/mcp"\n`);
+    conectarCliente("codex");
+    const toml = ler(path.join(casa, ".codex", "config.toml"), "utf8");
+    assert.match(toml, /model = "gpt"/);
+    assert.match(toml, /\[mcp_servers\.office\]/, "não apaga outros servidores");
+    assert.equal(toml.match(/\[mcp_servers\.ktn-bridge\]/g)?.length, 1, "troca a seção antiga");
+    assert.ok(!toml.includes("velho"));
+    assert.match(toml, /args = \['.*stdio\.js', '--agente', 'codex'\]/);
+    gravarCodexToml(path.join(casa, "w.toml"), { command: "C:\\Program Files\\nodejs\\node.exe", args: [] });
+    assert.match(ler(path.join(casa, "w.toml"), "utf8"), /command = 'C:\\Program Files\\nodejs\\node\.exe'/, "barra do Windows sem escape");
+    conectarCliente("copilot");
+    const cp = JSON.parse(ler(path.join(casa, ".copilot", "mcp-config.json"), "utf8")).mcpServers["ktn-bridge"];
+    assert.equal(cp.type, "local"); assert.deepEqual(cp.tools, ["*"]); assert.equal(cp.args.at(-1), "copilot");
+    conectarCliente("antigravity");
+    assert.equal(JSON.parse(ler(path.join(casa, ".gemini", "config", "mcp_config.json"), "utf8")).mcpServers["ktn-bridge"].args.at(-1), "antigravity");
+    console.log("OK: registro (Codex + ChatGPT, Copilot CLI + app, Antigravity CLI + app).");
+  } finally {
+    process.env.HOME = antigo; process.env.USERPROFILE = antigo;
+  }
+}

@@ -1,11 +1,11 @@
 import { conectarCliente, conectarTodas, detectarIas, snippetsConexao, type AlvoConexao } from "./conectar.js";
 
-const ALVOS: AlvoConexao[] = ["claude-code", "antigravity", "gemini-cli", "codex", "claude-desktop", "ktn-office"];
+const ALVOS: AlvoConexao[] = ["claude-code", "claude-desktop", "codex", "copilot", "antigravity", "ktn-office"];
 const alvo = process.argv[2] as AlvoConexao | "todas" | undefined;
 
 if (!alvo || alvo === "todas") {
   const achadas = detectarIas();
-  console.log(achadas.length ? `IAs encontradas: ${achadas.join(", ")}\n` : "Nenhuma IA encontrada neste PC (Claude Code, Codex, Antigravity, Gemini CLI, Claude Desktop).");
+  console.log(achadas.length ? `IAs encontradas: ${achadas.join(", ")}\n` : "Nenhuma IA encontrada neste PC (Claude, ChatGPT/Codex, GitHub Copilot, Antigravity).");
   for (const linha of conectarTodas()) console.log(linha);
   console.log("\nPronto. Agora é só pedir para a IA usar o navegador: ela liga o KTN Bridge sozinha.");
   process.exit(0);
