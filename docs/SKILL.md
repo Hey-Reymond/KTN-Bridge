@@ -16,7 +16,7 @@ Você tem acesso ao navegador real do usuário (principalmente **Firefox**) atra
 
 ## Regras de segurança
 
-- **Apenas domínios liberados:** se uma ferramenta responder que o domínio ainda não foi liberado, avise o usuário para clicar no ícone do KTN Bridge no Firefox e aprovar o domínio (ou liberar em `http://127.0.0.1:7788`).
+- **Sites protegidos:** bancos, governo e senhas nunca funcionam. No modo restrito (opcional), domínios não liberados também são recusados: avise o usuário para liberar em `http://127.0.0.1:7788`.
 - **Sites sensíveis bloqueados por padrão:** bancos, governo e gerenciadores de senha são protegidos automaticamente. Nunca tente contornar esse bloqueio.
 - **Confirmação do usuário:** ações que modificam algo (`clicar`, `digitar`, `enviar_formulario`, `executar_js`, `fechar_aba`) podem aguardar o clique de **Permitir** do usuário no painel local. Antes de ações importantes (postar, comprar, apagar, enviar formulário), explique claramente o que você vai fazer.
 
