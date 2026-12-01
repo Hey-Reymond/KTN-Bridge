@@ -20,7 +20,7 @@ async def main():
         await painel.fill("#inpBase","http://127.0.0.1:8765/v1")
         await painel.click("#btnModelos"); await painel.wait_for_timeout(800)
         
-        assert await painel.input_value("#selModelo") in ("modelo-teste","outro")
+        assert await painel.input_value("#selModelo") in ("modelo-teste","outro"), (await painel.input_value("#selModelo"), await painel.input_value("#inpBase"))
         await painel.select_option("#selModelo","modelo-teste")
         await painel.click("#formConta button[type=submit]"); await painel.wait_for_timeout(300)
         assert await painel.is_visible("#chat")

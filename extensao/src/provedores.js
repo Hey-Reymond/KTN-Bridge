@@ -59,7 +59,7 @@ globalThis.ktnListarModelos = async function (conta) {
   const url = (prov?.modelos && semBarra(conta.base) === semBarra(prov.base) ? prov.modelos : null)
     ?? (tipo === "anthropic" ? `${semBarra(conta.base)}/v1/models?limit=100` : `${semBarra(conta.base)}/models`);
   const j = await pedirJson(url, undefined, cabecalhos(tipo, conta.chave), AbortSignal.timeout(15000));
-  return (Array.isArray(j) ? j : j?.data ?? j?.models ?? []) // alguns (GitHub, Together) devolvem a lista direto.map((m) => String(m.id ?? m.name ?? "").replace(/^models\//, "")).filter(Boolean).sort();
+  return (Array.isArray(j) ? j : j?.data ?? j?.models ?? []).map((m) => String(m.id ?? m.name ?? "").replace(/^models\//, "")).filter(Boolean).sort();
 };
 
 // ---------- Ferramentas do navegador (as mesmas do hub) ----------
