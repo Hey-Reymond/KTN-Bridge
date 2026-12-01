@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTN Bridge · IA</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #141720; --card: #1d212d; --linha: #2e3446; --texto: #eaedf5; --suave: #96a0b5;
+    --acento: #ff7b39; --ok: #57d49b; --alerta: #f0b45a; --erro: #ff7a7a;
+    --fonte: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; --fundo: #f6f7fb; --card: #ffffff; --linha: #dce1ec; --texto: #171b24; --suave: #566074; --acento: #e05a17; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 13.5px/1.5 var(--fonte); background: var(--fundo); color: var(--texto); display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+  header { display: flex; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--linha); }
+  header select { flex: 1; min-width: 0; }
+  select, input, textarea { font: inherit; color: var(--texto); background: var(--card); border: 1px solid var(--linha); border-radius: 8px; padding: 6px 8px; }
+  textarea { resize: none; width: 100%; }
+  .btn { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--linha); background: var(--card); color: var(--texto); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .btn:hover { border-color: var(--suave); }
+  .btn.primario { background: var(--acento); border-color: var(--acento); color: #12151c; font-weight: 600; }
+  .btn.perigo { color: var(--erro); }
+  .btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .icone { width: 32px; padding: 6px 0; }
+  main { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 92%; padding: 8px 11px; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.eu { align-self: flex-end; background: color-mix(in srgb, var(--acento) 22%, var(--card)); }
+  .msg.ia { align-self: flex-start; background: var(--card); border: 1px solid var(--linha); }
+  .msg.erro { align-self: stretch; color: var(--erro); background: transparent; border: 1px dashed var(--erro); font-size: 12.5px; }
+  .msg code { font-family: var(--mono); font-size: 12px; background: var(--fundo); padding: 1px 4px; border-radius: 4px; }
+  .msg a { color: var(--acento); }
+  .passo { align-self: flex-start; font-size: 12px; color: var(--suave); font-family: var(--mono); }
+  .confirmar { align-self: stretch; padding: 10px; border: 1px solid var(--alerta); border-radius: 10px; display: grid; gap: 8px; }
+  .confirmar .linha { display: flex; gap: 6px; }
+  .vazio { margin: auto; text-align: center; color: var(--suave); max-width: 280px; display: grid; gap: 10px; }
+  .vazio b { color: var(--texto); font-size: 15px; }
+  footer { border-top: 1px solid var(--linha); padding: 8px 10px; display: grid; gap: 6px; }
+  .compor { display: flex; gap: 6px; align-items: flex-end; }
+  .info { font-size: 11.5px; color: var(--suave); display: flex; gap: 8px; align-items: center; }
+  .info button { margin-left: auto; }
+  #config { flex: 1; overflow-y: auto; padding: 12px 10px; display: grid; gap: 12px; align-content: start; }
+  .card { background: var(--card); border: 1px solid var(--linha); border-radius: 11px; padding: 11px; display: grid; gap: 8px; }
+  .card h2 { margin: 0; font-size: 14px; }
+  .card small, .sub { color: var(--suave); font-size: 12px; }
+  .campo { display: grid; gap: 4px; }
+  .campo label { font-size: 12px; color: var(--suave); }
+  .conta { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--linha); }
+  .conta:first-child { border-top: 0; }
+  .conta div { flex: 1; min-width: 0; }
+  .conta small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .marca { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+</style>
+</head>
+<body>
+  <header>
+    <select id="selConta" aria-label="IA e modelo"></select>
+    <button class="btn icone" id="btnNovo" title="Nova conversa" aria-label="Nova conversa">＋</button>
+    <button class="btn icone" id="btnConfig" title="Minhas IAs (chaves de API)" aria-label="Minhas IAs">⚙</button>
+  </header>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <section id="config" hidden>
+    <div class="card">
+      <h2>Minhas IAs</h2>
+      <div id="listaContas"></div>
+    </div>
+    <form class="card" id="formConta">
+      <h2>Adicionar IA por API</h2>
+      <div class="campo"><label for="selProv">Provedor</label><select id="selProv"></select><small id="dicaProv"></small></div>
+      <div class="campo" id="campoBase" hidden><label for="inpBase">Endereço da API</label><input id="inpBase" placeholder="https://…/v1"></div>
+      <div class="campo" id="campoChave"><label for="inpChave">Chave da API</label><input id="inpChave" type="password" autocomplete="off" placeholder="cole aqui"></div>
+      <button class="btn" type="button" id="btnModelos">Buscar modelos</button>
+      <div class="campo" id="campoModelo" hidden><label for="selModelo">Modelo padrão</label><select id="selModelo"></select></div>
+      <label class="marca"><input type="checkbox" id="chkLembrar"> Lembrar a chave neste computador</label>
+      <small>Desmarcado (bom para PC da escola ou de outra pessoa): a chave some quando o navegador fecha.</small>
+      <button class="btn primario" type="submit">Salvar</button>
+      <small id="msgConta" role="status"></small>
+    </form>
+    <div class="card">
+      <h2>Segurança</h2>
+      <label class="marca"><input type="checkbox" id="chkConfirmar" checked> Confirmar antes de enviar formulário, rodar JavaScript ou fechar aba</label>
+      <small>Bancos, pagamentos, gov.br, cofres de senha e contas Google/Microsoft ficam sempre bloqueados para a IA.</small>
+      <button class="btn perigo" type="button" id="btnApagarTudo">Apagar todas as chaves e conversas</button>
+    </div>
+    <button class="btn" type="button" id="btnVoltar">Voltar ao chat</button>
+  </section>
+
+  <footer id="rodape">
+    <div class="compor">
+      <textarea id="txt" rows="2" placeholder="Peça algo no navegador… (Enter envia)" aria-label="Mensagem"></textarea>
+      <button class="btn primario" id="btnEnviar" type="button">Enviar</button>
+      <button class="btn perigo" id="btnParar" type="button" hidden>Parar</button>
+    </div>
+    <div class="info"><span id="status">🦊 Controla este navegador · sites protegidos bloqueados</span><button class="btn" id="btnPausa" type="button">Pausar</button></div>
+  </footer>
+
+  <script src="compat.js"></script>
+  <script src="provedores.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>

@@ -291,9 +291,52 @@ async function executarComando(acao, params) {
   }
 }
 
-// Comunicação com popup.html e options.html
+// ---------- Modo painel (IA por API, sem hub) ----------
+// O painel lateral pede ferramentas aqui; as mesmas proteções do hub valem (sites protegidos, pausa).
+estado.painelPausado = false;
+async function ferramentaDoPainel(nome, args = {}) {
+  if (estado.painelPausado) throw new Error("PAUSADO pelo usuário no painel do KTN Bridge.");
+  const p = { ...args };
+  const precisaAba = !["listar_abas", "abrir_aba"].includes(nome);
+  if (precisaAba && p.abaId == null) {
+    const [ativa] = await ext.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!ativa) throw new Error("Nenhuma aba ativa.");
+    p.abaId = ativa.id;
+  }
+  if (nome === "abrir_aba" || nome === "navegar") {
+    const av = ktnAvaliarUrl(p.url);
+    if (!av.permitido) throw new Error(av.motivo);
+  }
+  if (precisaAba) {
+    const aba = await ext.tabs.get(Number(p.abaId));
+    const av = ktnAvaliarUrl(aba.url || "");
+    if (!av.permitido && nome !== "fechar_aba" && nome !== "ativar_aba" && nome !== "navegar") throw new Error(av.motivo);
+  }
+  let r = await executarComando(nome, p);
+  if (nome === "listar_abas") {
+    // Abas protegidas aparecem mascaradas (a IA não vê nem o endereço).
+    r = r.map((t) => (ktnAvaliarUrl(t.url).permitido || !/^https?:/.test(t.url) ? t : { ...t, titulo: "(protegida)", url: "(protegida)" }));
+  }
+  if (nome === "screenshot") return { texto: `Print de "${r.titulo}" (${r.url}).`, imagem: r.dataUrl };
+  let texto = typeof r === "string" ? r : JSON.stringify(r, null, 1);
+  if (texto.length > 40000) texto = texto.slice(0, 40000) + `\n…(cortado, ${texto.length} caracteres)`;
+  return { texto };
+}
+
+// Comunicação com popup.html, options.html e painel.html
 ext.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
+    if (msg?.tipo === "ferramenta_painel") {
+      try {
+        return await ferramentaDoPainel(msg.nome, msg.args);
+      } catch (e) {
+        return { texto: `Erro: ${e?.message || e}`, erro: true };
+      }
+    }
+    if (msg?.tipo === "pausar_painel") {
+      estado.painelPausado = !!msg.pausado;
+      return { pausado: estado.painelPausado };
+    }
     if (msg?.tipo === "obter_estado") {
       const [aba] = await ext.tabs.query({ active: true, currentWindow: true });
       return { estado, abaAtual: aba ? { id: aba.id, url: aba.url || "", titulo: aba.title || "" } : null };

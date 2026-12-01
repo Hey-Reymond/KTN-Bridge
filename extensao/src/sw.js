@@ -1,2 +1,2 @@
 // Entrada do service worker para navegadores baseados em Chromium (Chrome, Brave, Edge).
-importScripts("compat.js", "background.js");
+importScripts("compat.js", "protecao.js", "background.js");

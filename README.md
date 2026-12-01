@@ -47,6 +47,27 @@ Claude / ChatGPT / Copilot / Antigravity ──abre sozinha──▶ KTN Bridge 
    | Google | Antigravity CLI | Antigravity (mesma configuração do CLI) |
 3. Pronto. Peça, por exemplo, pro Antigravity: *"abre o site X no meu Firefox e resume a página"*.
 
+## Sem poder instalar nada? Painel de IA (modo API)
+
+No PC da escola ou do trabalho, sem permissão de administrador, não dá para instalar Node nem os CLIs.
+Para isso a extensão tem um **painel lateral de IA**: clique no ícone do KTN Bridge → **💬 Conversar com IA aqui**
+(no Firefox também `Alt+Shift+K`). Só precisa da extensão.
+
+1. Em ⚙, escolha o provedor, cole a chave da API, clique em **Buscar modelos** e salve.
+   Dá para cadastrar **várias IAs** e trocar a qualquer momento no topo do chat.
+2. Peça: *"abre o site da escola e me diz as notícias de hoje"*. A IA usa este navegador com as mesmas ferramentas.
+
+| Provedor | Custo |
+|---|---|
+| **Google Gemini** (aistudio.google.com/apikey) | grátis, sem cartão: **bom para começar** |
+| OpenRouter | modelos `:free` grátis |
+| Groq | cota grátis |
+| Anthropic, OpenAI, DeepSeek, Mistral | pago por uso |
+| Ollama / outro compatível com OpenAI | local ou o que você tiver |
+
+- **PC compartilhado:** deixe "Lembrar a chave" **desmarcado**, e a chave some quando o navegador fecha. "Apagar todas as chaves" limpa tudo.
+- Mesmas proteções: bancos, gov.br, senhas e contas Google/Microsoft bloqueados; confirmação antes de enviar formulário, rodar JavaScript ou fechar aba; botão Pausar.
+
 ## Segurança
 
 - **Instalar a extensão é a permissão.** Para tirar, clique no ícone dela → **Pausar**, ou em Opções → **Desligar acesso das IAs**.

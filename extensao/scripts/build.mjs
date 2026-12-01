@@ -167,7 +167,7 @@ function criarZip(pastaOrigem, arquivoDestino) {
 rmSync(DIST, { recursive: true, force: true });
 const baseManifest = JSON.parse(readFileSync(path.join(SRC, "manifest.base.json"), "utf8"));
 
-const COMUNS = ["compat.js", "background.js", "content.js", "popup.html", "popup.js", "options.html", "options.js"];
+const COMUNS = ["compat.js", "protecao.js", "background.js", "content.js", "popup.html", "popup.js", "options.html", "options.js", "painel.html", "painel.js", "provedores.js"];
 
 function montarAlvo(alvo, extraArquivos, nomePacote) {
   const dir = path.join(DIST, alvo);

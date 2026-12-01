@@ -1,5 +1,16 @@
 {
   "background": {
     "service_worker": "sw.js"
-  }
+  },
+  "side_panel": {
+    "default_path": "painel.html"
+  },
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms",
+    "sidePanel"
+  ]
 }

@@ -69,6 +69,16 @@ async function atualizar() {
   render(res);
 }
 
+// Abre o painel lateral de IA por API (precisa ser chamado direto no clique).
+$("#btnPainel").addEventListener("click", () => {
+  if (ext.sidebarAction?.open) {
+    ext.sidebarAction.open(); // Firefox
+    window.close();
+  } else if (ext.sidePanel?.open) {
+    ext.windows.getCurrent().then((w) => ext.sidePanel.open({ windowId: w.id })).then(() => window.close()); // Chrome, Brave, Edge
+  }
+});
+
 $("#btnConectar").addEventListener("click", async () => {
   $("#btnConectar").disabled = true;
   $("#btnConectar").textContent = "Conectando…";
