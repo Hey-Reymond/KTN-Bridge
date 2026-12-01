@@ -64,7 +64,12 @@ try {
     assert.equal(cp.type, "local"); assert.deepEqual(cp.tools, ["*"]); assert.equal(cp.args.at(-1), "copilot");
     conectarCliente("antigravity");
     assert.equal(JSON.parse(ler(path.join(casa, ".gemini", "config", "mcp_config.json"), "utf8")).mcpServers["ktn-bridge"].args.at(-1), "antigravity");
-    console.log("OK: registro (Codex + ChatGPT, Copilot CLI + app, Antigravity CLI + app).");
+    conectarCliente("cursor");
+    assert.equal(JSON.parse(ler(path.join(casa, ".cursor", "mcp.json"), "utf8")).mcpServers["ktn-bridge"].args.at(-1), "cursor");
+    conectarCliente("vscode");
+    const vsArq = process.platform === "win32" ? path.join(process.env.APPDATA ?? "", "Code", "User", "mcp.json") : process.platform === "darwin" ? path.join(casa, "Library", "Application Support", "Code", "User", "mcp.json") : path.join(casa, ".config", "Code", "User", "mcp.json");
+    if (process.platform !== "win32") assert.equal(JSON.parse(ler(vsArq, "utf8")).servers["ktn-bridge"].type, "stdio");
+    console.log("OK: registro (Codex + ChatGPT, Copilot CLI + app, Antigravity CLI + app, Cursor, VS Code).");
   } finally {
     process.env.HOME = antigo; process.env.USERPROFILE = antigo;
   }

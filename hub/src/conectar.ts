@@ -10,7 +10,7 @@ import path from "node:path";
  * - copilot: Copilot CLI e app GitHub Copilot (~/.copilot/mcp-config.json)
  * - antigravity: app e CLI do Antigravity (~/.gemini/config/mcp_config.json)
  */
-export type AlvoConexao = "claude-code" | "claude-desktop" | "codex" | "copilot" | "antigravity" | "ktn-office";
+export type AlvoConexao = "claude-code" | "claude-desktop" | "codex" | "copilot" | "antigravity" | "cursor" | "vscode" | "windsurf" | "ktn-office";
 
 export function urlMcpBridge(porta = Number(process.env.KTN_BRIDGE_PORT ?? 7788), agente?: string): string {
   const base = `http://127.0.0.1:${porta}/mcp`;
@@ -40,6 +40,13 @@ export function gravarCodexToml(arquivo: string, c: { command: string; args: str
   // Tira a seção antiga (até o próximo cabeçalho [ ... ]) e põe a nova no fim.
   const semAntiga = atual.replace(/^\[mcp_servers\.(?:ktn-bridge|"ktn-bridge")\][\s\S]*?(?=^\[|(?![\s\S]))/m, "").replace(/\s+$/, "");
   writeFileSync(arquivo, (semAntiga ? semAntiga + "\n\n" : "") + bloco);
+}
+
+/** Pasta de dados de um app (Windows: AppData\Roaming; macOS: Application Support; Linux: ~/.config). */
+function pastaApp(nome: string): string {
+  if (process.platform === "win32") return path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), nome);
+  if (process.platform === "darwin") return path.join(os.homedir(), "Library", "Application Support", nome);
+  return path.join(os.homedir(), ".config", nome);
 }
 
 function arquivoClaudeDesktop(): string {
@@ -73,6 +80,9 @@ export function detectarIas(): AlvoConexao[] {
   if (existsSync(path.dirname(arquivoClaudeDesktop()))) achadas.push("claude-desktop");
   if (existeComando("codex") || existsSync(path.join(home, ".codex"))) achadas.push("codex");
   if (existeComando("copilot") || existsSync(path.join(home, ".copilot"))) achadas.push("copilot");
+  if (existsSync(path.join(home, ".cursor"))) achadas.push("cursor");
+  if (existsSync(path.join(pastaApp("Code"), "User"))) achadas.push("vscode");
+  if (existsSync(path.join(home, ".codeium", "windsurf"))) achadas.push("windsurf");
   if (existeComando("agy") || existsSync(path.join(home, ".gemini", "antigravity")) || existsSync(path.join(home, ".gemini", "config"))) achadas.push("antigravity");
   return achadas;
 }
@@ -119,6 +129,19 @@ export function conectarCliente(alvo: AlvoConexao, porta = Number(process.env.KT
     case "claude-desktop": {
       gravarJsonSeguro(arquivoClaudeDesktop(), "mcpServers", "ktn-bridge", cmd("claude-desktop"));
       return "Claude Desktop: pronto. Reinicie se estiver aberto.";
+    }
+    case "cursor": {
+      gravarJsonSeguro(path.join(os.homedir(), ".cursor", "mcp.json"), "mcpServers", "ktn-bridge", cmd("cursor"));
+      return "Cursor: pronto.";
+    }
+    case "vscode": {
+      // VS Code (Copilot Chat em modo agente): mcp.json do usuário usa a chave "servers".
+      gravarJsonSeguro(path.join(pastaApp("Code"), "User", "mcp.json"), "servers", "ktn-bridge", { type: "stdio", ...cmd("vscode") });
+      return "VS Code: pronto (use no Copilot Chat em modo agente).";
+    }
+    case "windsurf": {
+      gravarJsonSeguro(path.join(os.homedir(), ".codeium", "windsurf", "mcp_config.json"), "mcpServers", "ktn-bridge", cmd("windsurf"));
+      return "Windsurf: pronto.";
     }
     case "ktn-office": {
       // Registra também em Antigravity e Gemini CLI e informa a URL para o KTN Office.

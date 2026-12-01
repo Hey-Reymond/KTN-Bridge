@@ -45,6 +45,7 @@ Claude / ChatGPT / Copilot / Antigravity ──abre sozinha──▶ KTN Bridge 
    | OpenAI | Codex | ChatGPT (mesma configuração do Codex) |
    | GitHub | Copilot CLI | GitHub Copilot (mesma configuração do CLI) |
    | Google | Antigravity CLI | Antigravity (mesma configuração do CLI) |
+   | Editores | | Cursor, VS Code (Copilot Chat, modo agente), Windsurf |
 3. Pronto. Peça, por exemplo, pro Antigravity: *"abre o site X no meu Firefox e resume a página"*.
 
 ## Sem poder instalar nada? Painel de IA (modo API)
@@ -61,8 +62,9 @@ Para isso a extensão tem um **painel lateral de IA**: clique no ícone do KTN B
 |---|---|
 | **Google Gemini** (aistudio.google.com/apikey) | grátis, sem cartão: **bom para começar** |
 | OpenRouter | modelos `:free` grátis |
-| Groq | cota grátis |
-| Anthropic, OpenAI, DeepSeek, Mistral | pago por uso |
+| Groq, Cerebras, Hugging Face | cota grátis |
+| GitHub Models (token do GitHub) | grátis com limite |
+| Anthropic, OpenAI, DeepSeek, xAI (Grok), Mistral, Together, Fireworks, Moonshot (Kimi), Alibaba (Qwen) | pago por uso |
 | Ollama / outro compatível com OpenAI | local ou o que você tiver |
 
 - **PC compartilhado:** deixe "Lembrar a chave" **desmarcado**, e a chave some quando o navegador fecha. "Apagar todas as chaves" limpa tudo.

@@ -1,6 +1,6 @@
 import { conectarCliente, conectarTodas, detectarIas, snippetsConexao, type AlvoConexao } from "./conectar.js";
 
-const ALVOS: AlvoConexao[] = ["claude-code", "claude-desktop", "codex", "copilot", "antigravity", "ktn-office"];
+const ALVOS: AlvoConexao[] = ["claude-code", "claude-desktop", "codex", "copilot", "antigravity", "cursor", "vscode", "windsurf", "ktn-office"];
 const alvo = process.argv[2] as AlvoConexao | "todas" | undefined;
 
 if (!alvo || alvo === "todas") {

@@ -7,7 +7,15 @@ globalThis.KTN_PROVEDORES = {
   anthropic: { nome: "Anthropic (Claude)", tipo: "anthropic", base: "https://api.anthropic.com", chave: true, dica: "console.anthropic.com — cobrado por uso (separado do plano Claude Pro).", sugestao: "sonnet" },
   openai: { nome: "OpenAI", tipo: "openai", base: "https://api.openai.com/v1", chave: true, dica: "platform.openai.com/api-keys — cobrado por uso (separado do ChatGPT Plus).", sugestao: "mini" },
   groq: { nome: "Groq", tipo: "openai", base: "https://api.groq.com/openai/v1", chave: true, dica: "console.groq.com — tem cota grátis.", sugestao: "" },
+  github: { nome: "GitHub Models", tipo: "openai", base: "https://models.github.ai/inference", modelos: "https://models.github.ai/catalog/models", chave: true, dica: "Token do GitHub com permissão 'models: read' (github.com/settings/tokens). Grátis com limite.", sugestao: "gpt" },
   deepseek: { nome: "DeepSeek", tipo: "openai", base: "https://api.deepseek.com/v1", chave: true, dica: "platform.deepseek.com.", sugestao: "chat" },
+  xai: { nome: "xAI (Grok)", tipo: "openai", base: "https://api.x.ai/v1", chave: true, dica: "console.x.ai.", sugestao: "grok" },
+  cerebras: { nome: "Cerebras", tipo: "openai", base: "https://api.cerebras.ai/v1", chave: true, dica: "cloud.cerebras.ai — cota grátis, muito rápido.", sugestao: "" },
+  huggingface: { nome: "Hugging Face", tipo: "openai", base: "https://router.huggingface.co/v1", chave: true, dica: "huggingface.co/settings/tokens — crédito grátis mensal.", sugestao: "" },
+  together: { nome: "Together AI", tipo: "openai", base: "https://api.together.xyz/v1", chave: true, dica: "api.together.ai.", sugestao: "" },
+  fireworks: { nome: "Fireworks AI", tipo: "openai", base: "https://api.fireworks.ai/inference/v1", chave: true, dica: "fireworks.ai.", sugestao: "" },
+  moonshot: { nome: "Moonshot (Kimi)", tipo: "openai", base: "https://api.moonshot.ai/v1", chave: true, dica: "platform.moonshot.ai.", sugestao: "kimi" },
+  qwen: { nome: "Alibaba (Qwen)", tipo: "openai", base: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", chave: true, dica: "Alibaba Cloud Model Studio (DashScope internacional).", sugestao: "qwen" },
   mistral: { nome: "Mistral", tipo: "openai", base: "https://api.mistral.ai/v1", chave: true, dica: "console.mistral.ai.", sugestao: "small" },
   ollama: { nome: "Ollama (no PC)", tipo: "openai", base: "http://127.0.0.1:11434/v1", chave: false, dica: "Modelos locais; precisa do Ollama instalado.", sugestao: "" },
   outro: { nome: "Outro (compatível com OpenAI)", tipo: "openai", base: "", chave: false, dica: "Qualquer servidor com /v1/chat/completions.", sugestao: "" },
@@ -47,9 +55,11 @@ async function pedirJson(url, corpo, headers, sinal) {
 /** Modelos liberados para a chave (detecção automática). */
 globalThis.ktnListarModelos = async function (conta) {
   const tipo = conta.tipo;
-  const url = tipo === "anthropic" ? `${semBarra(conta.base)}/v1/models?limit=100` : `${semBarra(conta.base)}/models`;
+  const prov = KTN_PROVEDORES[conta.provedor];
+  const url = (prov?.modelos && semBarra(conta.base) === semBarra(prov.base) ? prov.modelos : null)
+    ?? (tipo === "anthropic" ? `${semBarra(conta.base)}/v1/models?limit=100` : `${semBarra(conta.base)}/models`);
   const j = await pedirJson(url, undefined, cabecalhos(tipo, conta.chave), AbortSignal.timeout(15000));
-  return (j?.data ?? j?.models ?? []).map((m) => String(m.id ?? m.name ?? "").replace(/^models\//, "")).filter(Boolean).sort();
+  return (Array.isArray(j) ? j : j?.data ?? j?.models ?? []) // alguns (GitHub, Together) devolvem a lista direto.map((m) => String(m.id ?? m.name ?? "").replace(/^models\//, "")).filter(Boolean).sort();
 };
 
 // ---------- Ferramentas do navegador (as mesmas do hub) ----------
